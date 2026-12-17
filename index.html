@@ -58,24 +58,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- 頂部存取權限與原型提示 Banner -->
-  <div id="privacyBanner" class="bg-morandi-slateBlueSoft border-b border-morandi-slateBlue/25 text-morandi-ink px-4 py-2.5 text-xs sm:text-sm">
-    <div class="max-w-5xl mx-auto flex items-start sm:items-center justify-between gap-3">
-      <div class="leading-relaxed">
-        <span class="inline-block font-bold text-morandi-slateBlue mr-1">🔒 隱私與權限提示：</span>
-        本畫面為<strong>瀏覽器展示原型</strong>（資料自動儲存於本機瀏覽器 <code>localStorage</code>）。若要達到「只供特定使用者看、發布網站不公開」，正式上線時請搭配 <strong>Google 帳號權限白名單</strong>（例如 Google 協作平台限定特定 Gmail 檢視者）或受控存取機制，切勿直接部署於無權限控管的公開網址。
-      </div>
-      <button
-        type="button"
-        onclick="dismissBanner()"
-        aria-label="關閉提示"
-        class="shrink-0 px-2 py-1 rounded-lg text-morandi-muted hover:text-morandi-ink hover:bg-white/60 transition"
-      >
-        ✕
-      </button>
-    </div>
-  </div>
-
   <!-- 頂部主導覽與角色切換區 -->
   <header class="sticky top-0 z-30 bg-morandi-bg/95 backdrop-blur border-b border-morandi-border">
     <div class="max-w-5xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
@@ -95,8 +77,17 @@
           </p>
         </div>
 
-        <!-- 角色切換器（桌機按鈕與手機下拉選單同步） -->
-        <div class="flex items-center gap-2">
+        <!-- 同步按鈕與角色切換器（桌機按鈕與手機下拉選單同步） -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            id="syncCloudBtn"
+            type="button"
+            onclick="syncFromCloud(true)"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue border border-morandi-slateBlue/25 text-xs font-semibold hover:bg-morandi-slateBlue hover:text-white transition"
+          >
+            <span id="syncCloudIcon">🔄</span>
+            <span id="syncCloudText">同步雲端資料</span>
+          </button>
           <span class="text-xs font-medium text-morandi-muted hidden md:inline">檢視角色：</span>
           <div id="roleButtonGroup" class="hidden sm:flex items-center bg-white p-1 rounded-xl border border-morandi-border shadow-2xs" role="group" aria-label="切換旅伴角色">
             <!-- 由 JS 動態渲染 -->
@@ -119,50 +110,20 @@
 
       <!-- 五大頁籤導覽 -->
       <nav class="grid grid-cols-5 gap-1 sm:gap-1.5 bg-white p-1 rounded-2xl border border-morandi-border" aria-label="主要功能頁籤">
-        <button
-          id="tab-itinerary"
-          type="button"
-          onclick="switchTab('itinerary')"
-          class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1"
-        >
-          <span>🗓️</span>
-          <span class="truncate">行程表</span>
+        <button id="tab-itinerary" type="button" onclick="switchTab('itinerary')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+          <span>🗓️</span><span class="truncate">行程表</span>
         </button>
-        <button
-          id="tab-food"
-          type="button"
-          onclick="switchTab('food')"
-          class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1"
-        >
-          <span>🍱</span>
-          <span class="truncate">美食專區</span>
+        <button id="tab-food" type="button" onclick="switchTab('food')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+          <span>🍱</span><span class="truncate">美食專區</span>
         </button>
-        <button
-          id="tab-expenses"
-          type="button"
-          onclick="switchTab('expenses')"
-          class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1"
-        >
-          <span>💰</span>
-          <span class="truncate">記帳</span>
+        <button id="tab-expenses" type="button" onclick="switchTab('expenses')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+          <span>💰</span><span class="truncate">記帳</span>
         </button>
-        <button
-          id="tab-shopping"
-          type="button"
-          onclick="switchTab('shopping')"
-          class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1"
-        >
-          <span>🛍️</span>
-          <span class="truncate">購物清單</span>
+        <button id="tab-shopping" type="button" onclick="switchTab('shopping')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+          <span>🛍️</span><span class="truncate">購物清單</span>
         </button>
-        <button
-          id="tab-others"
-          type="button"
-          onclick="switchTab('others')"
-          class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1"
-        >
-          <span>📎</span>
-          <span class="truncate">其他</span>
+        <button id="tab-others" type="button" onclick="switchTab('others')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+          <span>📎</span><span class="truncate">其他</span>
         </button>
       </nav>
     </div>
@@ -172,138 +133,68 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
     <!-- ==================== 頁籤 1：行程表 ==================== -->
     <section id="panel-itinerary" class="space-y-4">
-      <!-- 日期篩選列與全部展開/收合控制 -->
       <div class="bg-white rounded-2xl p-3.5 border border-morandi-border space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="text-xs font-semibold text-morandi-muted">日期篩選與卡片收合控制</div>
           <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              onclick="toggleAllDays(true)"
-              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-sageSoft text-morandi-sage hover:opacity-90 transition"
-            >
-              全部展開
-            </button>
-            <button
-              type="button"
-              onclick="toggleAllDays(false)"
-              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-bg text-morandi-muted hover:text-morandi-ink transition"
-            >
-              全部收合
-            </button>
+            <button type="button" onclick="toggleAllDays(true)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-sageSoft text-morandi-sage hover:opacity-90 transition">全部展開</button>
+            <button type="button" onclick="toggleAllDays(false)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-bg text-morandi-muted hover:text-morandi-ink transition">全部收合</button>
           </div>
         </div>
-        <div id="dateFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="dateFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
-
-      <!-- 每日行程卡片容器 -->
-      <div id="itineraryList" class="space-y-4">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="itineraryList" class="space-y-4"></div>
     </section>
 
     <!-- ==================== 頁籤 2：美食專區 ==================== -->
     <section id="panel-food" class="hidden space-y-5">
-      <!-- 新增 / 編輯美食項目表單 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 id="foodFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增美食項目</h2>
-          <button
-            id="cancelFoodEditBtn"
-            type="button"
-            onclick="cancelEditFoodItem()"
-            class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition"
-          >
-            取消編輯
-          </button>
+          <button id="cancelFoodEditBtn" type="button" onclick="cancelEditFoodItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
         </div>
-
         <form id="foodForm" onsubmit="handleSaveFoodItem(event)" class="space-y-3.5">
           <input id="foodEditId" type="hidden" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="foodTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（店名 / 美食名稱） <span class="text-morandi-terracotta">*</span></label>
-              <input
-                id="foodTitle"
-                type="text"
-                placeholder="例如：琉球の牛 國際通店 / 阿古豬涮涮鍋"
-                required
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              />
+              <input id="foodTitle" type="text" placeholder="例如：琉球の牛 國際通店 / 阿古豬涮涮鍋" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
             <div>
               <label for="foodUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填，未填可自動產生 Google 地圖連結）</label>
-              <input
-                id="foodUrl"
-                type="url"
-                placeholder="https://maps.google.com/?q=... 或官網/食記連結"
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              />
+              <input id="foodUrl" type="url" placeholder="https://maps.google.com/?q=... 或官網/食記連結" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
           </div>
-
           <div>
             <label for="foodNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（地理位置、特色口味、適合時段）</label>
-            <textarea
-              id="foodNote"
-              rows="3"
-              placeholder="例如：📍 牧志市場周邊｜特色：厚切午餐肉＋蛋＋海苔｜適合時段：早餐 / 早午餐"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"
-            ></textarea>
+            <textarea id="foodNote" rows="3" placeholder="例如：📍 牧志市場周邊｜特色：厚切午餐肉＋蛋＋海苔｜適合時段：早餐 / 早午餐" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
           </div>
-
-          <!-- 上傳相片區 -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
                 <span>📷 上傳美食相片（可多選）</span>
-                <input
-                  id="foodPhotosInput"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onchange="handleFoodFormPhotos(event)"
-                  class="hidden"
-                />
+                <input id="foodPhotosInput" type="file" accept="image/*" multiple onchange="handleFoodFormPhotos(event)" class="hidden" />
               </label>
-              <span class="text-[11px] text-morandi-muted">
-                自動壓縮圖片至最大寬度 800px 並儲存於本機瀏覽器
-              </span>
+              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
             </div>
-            <div id="foodPhotoPreview" class="flex flex-wrap gap-2">
-              <!-- 待儲存美食相片預覽 -->
-            </div>
+            <div id="foodPhotoPreview" class="flex flex-wrap gap-2"></div>
           </div>
-
           <div class="flex justify-end">
-            <button
-              id="foodSubmitBtn"
-              type="submit"
-              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition"
-            >
-              加入美食清單
-            </button>
+            <button id="foodSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入美食清單</button>
           </div>
         </form>
       </div>
-
-      <!-- 美食列表容器 -->
       <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🍱 沖繩美食口袋名單（含豬肉蛋飯糰）</h3>
           <span id="foodCountText" class="text-xs text-morandi-muted">共 0 筆</span>
         </div>
-        <div id="foodListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="foodListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
     </section>
 
     <!-- ==================== 頁籤 3：記帳 ==================== -->
     <section id="panel-expenses" class="hidden space-y-5">
-      <!-- 總覽統計卡片 -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-morandi-border">
           <div class="text-xs text-morandi-muted">目前登記總支出</div>
@@ -322,76 +213,39 @@
         </div>
       </div>
 
-      <!-- 最後誰欠誰結算明細 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
           <h2 class="text-base sm:text-lg font-bold text-morandi-ink">⚖️ 最後誰欠誰（最小轉帳結算）</h2>
-          <button
-            type="button"
-            onclick="resetAllData()"
-            class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition"
-          >
-            ↺ 一鍵重置預設資料
-          </button>
+          <button type="button" onclick="resetAllData()" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">↺ 一鍵重置預設資料</button>
         </div>
-        <div id="settlementList" class="space-y-2.5 mb-4">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="settlementList" class="space-y-2.5 mb-4"></div>
         <div class="border-t border-morandi-border pt-3">
           <div class="text-xs font-semibold text-morandi-muted mb-2">四人個別收支明細</div>
-          <div id="memberBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <!-- 由 JS 動態渲染 -->
-          </div>
+          <div id="memberBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         </div>
       </div>
 
-      <!-- 新增支出表單 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <h2 class="text-base sm:text-lg font-bold text-morandi-ink mb-3">➕ 新增支出項目</h2>
         <form id="expenseForm" onsubmit="handleAddExpense(event)" class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="expDate" class="block text-xs font-medium text-morandi-muted mb-1">日期</label>
-              <input
-                id="expDate"
-                type="text"
-                value="12/20"
-                placeholder="例如：12/20"
-                required
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              />
+              <input id="expDate" type="text" value="12/20" placeholder="例如：12/20" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
             <div class="sm:col-span-2">
               <label for="expTitle" class="block text-xs font-medium text-morandi-muted mb-1">項目名稱</label>
-              <input
-                id="expTitle"
-                type="text"
-                placeholder="例如：琉球の牛燒肉晚餐 / 國際通伴手禮"
-                required
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              />
+              <input id="expTitle" type="text" placeholder="例如：琉球の牛燒肉晚餐 / 國際通伴手禮" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="expAmount" class="block text-xs font-medium text-morandi-muted mb-1">金額（TWD / 折合台幣）</label>
-              <input
-                id="expAmount"
-                type="number"
-                min="1"
-                step="1"
-                placeholder="輸入金額，例如 2400"
-                required
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              />
+              <input id="expAmount" type="number" min="1" step="1" placeholder="輸入金額，例如 2400" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
             <div>
               <label for="expPayer" class="block text-xs font-medium text-morandi-muted mb-1">先付款人</label>
-              <select
-                id="expPayer"
-                class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-              >
+              <select id="expPayer" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
                 <option value="TOM">TOM</option>
                 <option value="PISSA">PISSA</option>
                 <option value="LUUU">LUUU</option>
@@ -399,7 +253,6 @@
               </select>
             </div>
           </div>
-
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs font-medium text-morandi-muted">分攤對象（平均分攤）</span>
@@ -408,31 +261,16 @@
                 <button type="button" onclick="setSplitToCurrentRole()" class="text-xs text-morandi-slateBlue font-medium hover:underline">僅目前視角</button>
               </div>
             </div>
-            <div id="splitCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <!-- 由 JS 動態渲染 -->
-            </div>
+            <div id="splitCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
           </div>
-
           <div>
             <label for="expNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <input
-              id="expNote"
-              type="text"
-              placeholder="例如：含稅、刷卡或代墊說明"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            />
+            <input id="expNote" type="text" placeholder="例如：含稅、刷卡或代墊說明" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
           </div>
-
-          <button
-            type="submit"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-morandi-sage text-white font-semibold text-sm hover:opacity-95 transition shadow-2xs"
-          >
-            儲存支出紀錄
-          </button>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-morandi-sage text-white font-semibold text-sm hover:opacity-95 transition shadow-2xs">儲存支出紀錄</button>
         </form>
       </div>
 
-      <!-- 支出明細列表 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
           <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🧾 支出明細紀錄</h2>
@@ -443,15 +281,12 @@
             </label>
           </div>
         </div>
-        <div id="expenseList" class="space-y-2.5">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="expenseList" class="space-y-2.5"></div>
       </div>
     </section>
 
     <!-- ==================== 頁籤 4：購物清單 ==================== -->
     <section id="panel-shopping" class="hidden space-y-5">
-      <!-- 購物進度與篩選 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -465,28 +300,18 @@
             </label>
           </div>
         </div>
-
-        <!-- 進度條 -->
         <div class="w-full h-2.5 bg-morandi-bg rounded-full overflow-hidden">
           <div id="shoppingProgressBar" class="h-full bg-morandi-sage transition-all duration-300" style="width: 0%"></div>
         </div>
-
-        <!-- 分類篩選按鈕 -->
-        <div id="shoppingCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="shoppingCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
       </div>
 
-      <!-- 新增購物項目表單 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <h3 class="text-sm sm:text-base font-bold text-morandi-ink mb-3">➕ 新增購物清單項目</h3>
         <form id="shoppingForm" onsubmit="handleAddShoppingItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-4">
             <label for="shopCategory" class="block text-xs font-medium text-morandi-muted mb-1">地點 / 分類</label>
-            <select
-              id="shopCategory"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            >
+            <select id="shopCategory" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
               <option value="PARCO CITY">PARCO CITY</option>
               <option value="AEON">AEON</option>
               <option value="iias沖繩豐崎">iias沖繩豐崎</option>
@@ -500,20 +325,11 @@
           </div>
           <div class="sm:col-span-5">
             <label for="shopItemName" class="block text-xs font-medium text-morandi-muted mb-1">商品名稱</label>
-            <input
-              id="shopItemName"
-              type="text"
-              placeholder="例如：黑糖餅乾 / 柴犬扭蛋 / 感冒藥"
-              required
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            />
+            <input id="shopItemName" type="text" placeholder="例如：黑糖餅乾 / 柴犬扭蛋 / 感冒藥" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
           </div>
           <div class="sm:col-span-3">
             <label for="shopOwner" class="block text-xs font-medium text-morandi-muted mb-1">負責/許願人</label>
-            <select
-              id="shopOwner"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            >
+            <select id="shopOwner" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
               <option value="ALL">大家一起買</option>
               <option value="TOM">TOM</option>
               <option value="PISSA">PISSA</option>
@@ -523,201 +339,92 @@
           </div>
           <div class="sm:col-span-12">
             <label for="shopNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <input
-              id="shopNote"
-              type="text"
-              placeholder="例如：看尺寸、免稅櫃檯、限量款"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            />
+            <input id="shopNote" type="text" placeholder="例如：看尺寸、免稅櫃檯、限量款" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
           </div>
-          <!-- 新增商品相片上傳區 -->
           <div class="sm:col-span-12 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
                 <span>📷 上傳參考相片 / 拍照（可多選）</span>
-                <input
-                  id="newShopPhotos"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onchange="handleNewItemPhotos(event)"
-                  class="hidden"
-                />
+                <input id="newShopPhotos" type="file" accept="image/*" multiple onchange="handleNewItemPhotos(event)" class="hidden" />
               </label>
-              <span class="text-[11px] text-morandi-muted">
-                自動壓縮圖片至最大寬度 800px 並儲存於本機瀏覽器
-              </span>
+              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
             </div>
-            <div id="newShopPhotoPreview" class="flex flex-wrap gap-2">
-              <!-- 待新增相片預覽 -->
-            </div>
+            <div id="newShopPhotoPreview" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="sm:col-span-12 flex justify-end">
-            <button
-              type="submit"
-              class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition"
-            >
-              加入清單
-            </button>
+            <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入清單</button>
           </div>
         </form>
       </div>
-
-      <!-- 購物項目列表 -->
-      <div id="shoppingListContainer" class="space-y-4">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="shoppingListContainer" class="space-y-4"></div>
     </section>
 
     <!-- ==================== 頁籤 5：其他 ==================== -->
     <section id="panel-others" class="hidden space-y-5">
-      <!-- 新增 / 編輯其他項目表單 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 id="otherFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增其他資訊 / 連結</h2>
-          <button
-            id="cancelOtherEditBtn"
-            type="button"
-            onclick="cancelEditOtherItem()"
-            class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition"
-          >
-            取消編輯
-          </button>
+          <button id="cancelOtherEditBtn" type="button" onclick="cancelEditOtherItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
         </div>
         <form id="otherForm" onsubmit="handleSaveOtherItem(event)" class="space-y-3.5">
           <input id="otherEditId" type="hidden" value="" />
           <div>
             <label for="otherTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（標題 / 名稱） <span class="text-morandi-terracotta">*</span></label>
-            <input
-              id="otherTitle"
-              type="text"
-              placeholder="例如：富邦旅平險投保查詢、租車預約確認單"
-              required
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            />
+            <input id="otherTitle" type="text" placeholder="例如：富邦旅平險投保查詢、租車預約確認單" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
           </div>
           <div>
             <label for="otherUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填）</label>
-            <input
-              id="otherUrl"
-              type="url"
-              placeholder="https://..."
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            />
+            <input id="otherUrl" type="url" placeholder="https://..." class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
           </div>
           <div>
             <label for="otherNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <textarea
-              id="otherNote"
-              rows="3"
-              placeholder="可填寫保單號碼、預約代碼或提醒事項"
-              class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"
-            ></textarea>
+            <textarea id="otherNote" rows="3" placeholder="可填寫保單號碼、預約代碼或提醒事項" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
           </div>
-          <!-- 上傳相片區 -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
                 <span>📷 上傳相片 / 截圖（可多選）</span>
-                <input
-                  id="otherPhotosInput"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onchange="handleOtherFormPhotos(event)"
-                  class="hidden"
-                />
+                <input id="otherPhotosInput" type="file" accept="image/*" multiple onchange="handleOtherFormPhotos(event)" class="hidden" />
               </label>
-              <span class="text-[11px] text-morandi-muted">
-                自動壓縮圖片至最大寬度 800px 並儲存於本機瀏覽器
-              </span>
+              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
             </div>
-            <div id="otherPhotoPreview" class="flex flex-wrap gap-2">
-              <!-- 待儲存相片預覽 -->
-            </div>
+            <div id="otherPhotoPreview" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="flex justify-end gap-2">
-            <button
-              id="otherSubmitBtn"
-              type="submit"
-              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-slateBlue text-white font-semibold text-sm hover:opacity-95 transition"
-            >
-              加入其他清單
-            </button>
+            <button id="otherSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-slateBlue text-white font-semibold text-sm hover:opacity-95 transition">加入其他清單</button>
           </div>
         </form>
       </div>
-
-      <!-- 其他項目列表容器 -->
       <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm sm:text-base font-bold text-morandi-ink">📎 已儲存的資訊與文件</h3>
           <span id="otherCountText" class="text-xs text-morandi-muted">共 0 筆</span>
         </div>
-        <div id="otherListContainer" class="space-y-3.5">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="otherListContainer" class="space-y-3.5"></div>
       </div>
     </section>
   </main>
 
   <!-- 相片大圖燈箱（Lightbox） -->
-  <div
-    id="photoLightbox"
-    onclick="closeLightbox(event)"
-    class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-label="相片預覽燈箱"
-  >
+  <div id="photoLightbox" onclick="closeLightbox(event)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="相片預覽燈箱">
     <div class="relative max-w-2xl w-full flex flex-col items-center">
-      <button
-        type="button"
-        onclick="closeLightbox()"
-        class="self-end mb-2 px-3 py-1.5 rounded-full bg-white/90 text-morandi-ink text-xs font-bold hover:bg-white transition"
-      >
-        ✕ 關閉預覽
-      </button>
-      <img
-        id="lightboxImage"
-        src=""
-        alt="相片大圖"
-        class="max-h-[80vh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-white"
-      />
+      <button type="button" onclick="closeLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-full bg-white/90 text-morandi-ink text-xs font-bold hover:bg-white transition">✕ 關閉預覽</button>
+      <img id="lightboxImage" src="" alt="相片大圖" class="max-h-[80vh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-white" />
     </div>
   </div>
 
-  <!-- 底部操作提示訊息列（取代 alert） -->
+  <!-- 底部操作提示訊息列 -->
   <div id="toastMessage" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-morandi-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg transition-all">
     <span id="toastText"></span>
   </div>
 
-  <!-- 右下角浮動上下跳轉快捷按鈕（Scroll to Top / Bottom） -->
+  <!-- 右下角浮動上下跳轉快捷按鈕 -->
   <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速上下跳轉">
-    <button
-      type="button"
-      onclick="scrollToTop()"
-      aria-label="回到最上方"
-      title="回到最上方"
-      class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold"
-    >
-      ▲
-    </button>
-    <button
-      type="button"
-      onclick="scrollToBottom()"
-      aria-label="跳到最下方"
-      title="跳到最下方"
-      class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold"
-    >
-      ▼
-    </button>
+    <button type="button" onclick="scrollToTop()" aria-label="回到最上方" title="回到最上方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▲</button>
+    <button type="button" onclick="scrollToBottom()" aria-label="跳到最下方" title="跳到最下方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▼</button>
   </div>
 
   <script>
-    /**
-     * 全域常數與 localStorage 鍵值定義
-     */
     const MEMBERS = ['TOM', 'PISSA', 'LUUU', 'DANNY'];
 
     const STORAGE_KEYS = {
@@ -728,9 +435,109 @@
       EXPENSES: 'okinawa2026_expenses_v1',
       SHOPPING: 'okinawa2026_shopping_v1',
       FOOD: 'okinawa2026_food_v1',
-      OTHERS: 'okinawa2026_others_v1',
-      BANNER_DISMISSED: 'okinawa2026_bannerDismissed_v1'
+      OTHERS: 'okinawa2026_others_v1'
     };
+
+    // 已更新為您的 Google Apps Script 部署網址
+    const GAS_DEPLOYMENT_ID = 'AKfycbyuxOy97DjhnUM8xhmTx1GXlF7a7IUFxOk-VLYd09A7Cwtv7zqdKia7AcLUccT7l80';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyuxOy97DjhnUM8xhmTx1GXlF7a7IUFxOk-VLYd09A7Cwtv7zqdKia7AcLUccT7l80/exec';
+
+    function isGasConfigured() {
+      return typeof GAS_WEB_APP_URL === 'string' && GAS_WEB_APP_URL.trim().startsWith('https://script.google.com/');
+    }
+
+    function setSyncButtonLoading(loading) {
+      const btn = document.getElementById('syncCloudBtn');
+      const icon = document.getElementById('syncCloudIcon');
+      const text = document.getElementById('syncCloudText');
+      if (!btn || !icon || !text) return;
+      btn.disabled = loading;
+      btn.classList.toggle('opacity-70', loading);
+      icon.classList.toggle('animate-spin', loading);
+      text.textContent = loading ? '同步中...' : '同步雲端資料';
+    }
+
+    async function gasPost(payload) {
+      if (!isGasConfigured()) return null;
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function gasUpsert(sheet, item) {
+      if (!isGasConfigured()) return;
+      gasPost({ action: 'upsert', sheet, item }).catch((err) => {
+        console.warn(`背景同步 upsert (${sheet}) 失敗:`, err);
+      });
+    }
+
+    function gasDelete(sheet, id) {
+      if (!isGasConfigured()) return;
+      gasPost({ action: 'delete', sheet, id }).catch((err) => {
+        console.warn(`背景同步 delete (${sheet}) 失敗:`, err);
+      });
+    }
+
+    async function syncFromCloud(isManual = false) {
+      if (!isGasConfigured()) {
+        if (isManual) showToast('尚未設定 GAS_WEB_APP_URL，目前使用本機資料');
+        return;
+      }
+      setSyncButtonLoading(true);
+      try {
+        const separator = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${GAS_WEB_APP_URL}${separator}action=all`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          if (Array.isArray(data.expenses)) { state.expenses = data.expenses; saveJson(STORAGE_KEYS.EXPENSES, state.expenses); }
+          if (Array.isArray(data.shopping)) { state.shopping = data.shopping; saveJson(STORAGE_KEYS.SHOPPING, state.shopping); }
+          if (Array.isArray(data.food)) { state.food = data.food; saveJson(STORAGE_KEYS.FOOD, state.food); }
+          if (Array.isArray(data.others)) { state.others = data.others; saveJson(STORAGE_KEYS.OTHERS, state.others); }
+          renderFood();
+          renderExpenses();
+          renderShoppingCategoryBar();
+          renderShopping();
+          renderOthers();
+          showToast('已同步雲端最新資料');
+        }
+      } catch (err) {
+        console.error('同步雲端資料失敗:', err);
+        if (isManual) showToast('雲端同步失敗，已保留本機快取資料');
+      } finally {
+        setSyncButtonLoading(false);
+      }
+    }
+
+    async function uploadCompressedPhoto(dataUrl, rawFile) {
+      if (!isGasConfigured()) return dataUrl;
+      const commaIdx = dataUrl.indexOf(',');
+      const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      const origName = (rawFile && rawFile.name) ? rawFile.name.replace(/\.[^.]+$/, '') : 'photo';
+      const fileName = `${origName}_${Date.now()}.jpg`;
+      try {
+        const result = await gasPost({ action: 'uploadPhoto', base64, mimeType: 'image/jpeg', fileName });
+        const uploadedUrl = result && (result.url || result.imageUrl || result.driveUrl || (result.data && result.data.url));
+        if (uploadedUrl) return uploadedUrl;
+      } catch (err) {
+        console.warn('上傳照片至雲端硬碟失敗，改存本機預覽圖:', err);
+      }
+      return dataUrl;
+    }
+
+    async function processAndUploadImages(files) {
+      const results = [];
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const finalUrl = await uploadCompressedPhoto(dataUrl, file);
+        results.push(finalUrl);
+      }
+      return results;
+    }
 
     const ROLE_NOTES = {
       TOM: '目前以 TOM 視角檢視：可快速查看與 TOM 相關的分帳紀錄、許願購物項目與每日行程。',
@@ -739,60 +546,14 @@
       DANNY: '目前以 DANNY 視角檢視：可快速查看與 DANNY 相關的分帳紀錄、許願購物項目與每日行程。'
     };
 
-    /**
-     * 每天專屬柔和莫蘭迪背景色與邊框
-     */
     const DAY_THEMES = [
-      {
-        // 12/20(日)：霧藍 #eef5f9
-        bg: '#eef5f9',
-        border: '#8ab4c9',
-        badgeBg: '#dcecf4',
-        badgeText: '#315c73',
-        headerHover: 'rgba(220, 236, 244, 0.55)',
-        line: '#8ab4c9'
-      },
-      {
-        // 12/21(一)：珊瑚杏 #fdf2ec
-        bg: '#fdf2ec',
-        border: '#e0a88a',
-        badgeBg: '#f9e1d4',
-        badgeText: '#8c4c2f',
-        headerHover: 'rgba(249, 225, 212, 0.55)',
-        line: '#e0a88a'
-      },
-      {
-        // 12/22(二)：鼠尾草綠 #eef6f0
-        bg: '#eef6f0',
-        border: '#8ab89b',
-        badgeBg: '#dcece1',
-        badgeText: '#2f6344',
-        headerHover: 'rgba(220, 236, 225, 0.55)',
-        line: '#8ab89b'
-      },
-      {
-        // 12/23(三)：燕麥紫 #f4f1f8
-        bg: '#f4f1f8',
-        border: '#b1a0c7',
-        badgeBg: '#e7e0f0',
-        badgeText: '#55416e',
-        headerHover: 'rgba(231, 224, 240, 0.55)',
-        line: '#b1a0c7'
-      },
-      {
-        // 12/24(四)：暖陽黃 #fbf6e9
-        bg: '#fbf6e9',
-        border: '#d9bc7a',
-        badgeBg: '#f4e9cc',
-        badgeText: '#7a5c1d',
-        headerHover: 'rgba(244, 233, 204, 0.55)',
-        line: '#d9bc7a'
-      }
+      { bg: '#eef5f9', border: '#8ab4c9', badgeBg: '#dcecf4', badgeText: '#315c73', headerHover: 'rgba(220, 236, 244, 0.55)', line: '#8ab4c9' },
+      { bg: '#fdf2ec', border: '#e0a88a', badgeBg: '#f9e1d4', badgeText: '#8c4c2f', headerHover: 'rgba(249, 225, 212, 0.55)', line: '#e0a88a' },
+      { bg: '#eef6f0', border: '#8ab89b', badgeBg: '#dcece1', badgeText: '#2f6344', headerHover: 'rgba(220, 236, 225, 0.55)', line: '#8ab89b' },
+      { bg: '#f4f1f8', border: '#b1a0c7', badgeBg: '#e7e0f0', badgeText: '#55416e', headerHover: 'rgba(231, 224, 240, 0.55)', line: '#b1a0c7' },
+      { bg: '#fbf6e9', border: '#d9bc7a', badgeBg: '#f4e9cc', badgeText: '#7a5c1d', headerHover: 'rgba(244, 233, 204, 0.55)', line: '#d9bc7a' }
     ];
 
-    /**
-     * 行程表資料（12/20(日) 至 12/24(四)，皆不含 D1~D5 字樣）
-     */
     const ITINERARY_DAYS = [
       {
         id: '12/20(日)',
@@ -800,30 +561,9 @@
         title: '台中出發 → 桃園機場 → 飛往沖繩 → 琉球 Orion 那霸國際通酒店',
         highlight: '13:01 統聯出發、虎航航班赴沖繩、入住國際通飯店與周邊晚餐',
         stops: [
-          {
-            time: '13:01',
-            place: '統聯客運（台中 → 桃園機場）',
-            tag: '交通',
-            mapQuery: '桃園國際機場',
-            detail: '12/20 下午 13:01 準時發車前往桃園機場，預留充足報到與行李託運時間。',
-            note: '確認護照效期、機票與網路 eSIM 設定'
-          },
-          {
-            time: '下午 / 傍晚',
-            place: '台灣虎航 → 那霸機場（OKA）',
-            tag: '航班',
-            mapQuery: '那霸機場',
-            detail: '搭乘虎航前往沖繩那霸機場，完成入境與交通接駁前往那霸市區。',
-            note: '托運行李 15/30KG 分配留意'
-          },
-          {
-            time: '晚間',
-            place: '琉球 Orion 那霸國際通酒店（Hotel Collective / Orion Naha）',
-            tag: '住宿',
-            mapQuery: '琉球 Orion 那霸國際通酒店',
-            detail: '辦理入住放行李，隨後可至國際通散步、覓食與熟悉周邊環境。',
-            note: '連續入住 4 晚（12/20 – 12/24）'
-          }
+          { time: '13:01', place: '統聯客運（台中 → 桃園機場）', tag: '交通', mapQuery: '桃園國際機場', detail: '12/20 下午 13:01 準時發車前往桃園機場，預留充足報到與行李託運時間。', note: '確認護照效期、機票與網路 eSIM 設定' },
+          { time: '下午 / 傍晚', place: '台灣虎航 → 那霸機場（OKA）', tag: '航班', mapQuery: '那霸機場', detail: '搭乘虎航前往沖繩那霸機場，完成入境與交通接駁前往那霸市區。', note: '托運行李 15/30KG 分配留意' },
+          { time: '晚間', place: '琉球 Orion 那霸國際通酒店（Hotel Collective / Orion Naha）', tag: '住宿', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '辦理入住放行李，隨後可至國際通散步、覓食與熟悉周邊環境。', note: '連續入住 4 晚（12/20 – 12/24）' }
         ]
       },
       {
@@ -832,30 +572,9 @@
         title: '那霸市區與購物探索 → 國際通美食',
         highlight: '走訪牧志市場/國際通周邊、採買零食藥妝與晚餐聚餐',
         stops: [
-          {
-            time: '上午',
-            place: '牧志公設市場 & 壺屋通',
-            tag: '市區散策',
-            mapQuery: '第一牧志公設市場',
-            detail: '感受沖繩在地市場氛圍與傳統陶器街景，順路尋找早餐或豬肉蛋飯糰。',
-            note: '注意各店家營業時間與公休日'
-          },
-          {
-            time: '下午',
-            place: '國際通商店街',
-            tag: '逛街/伴手禮',
-            mapQuery: '沖繩國際通',
-            detail: '挑選沖繩黑糖點心、鹽餅乾、伴手禮與扭蛋公仔，累了可回飯店休息。',
-            note: '善用免稅與優惠券，先比價再入手'
-          },
-          {
-            time: '晚間',
-            place: '國際通周邊居酒屋 / 沖繩料理',
-            tag: '晚餐',
-            mapQuery: '那霸 國際通 居酒屋',
-            detail: '四人共享沖繩料理、海葡萄、苦瓜炒蛋與飲品，記錄當日分帳。',
-            note: '先付人與分攤對象即時登錄至記帳頁籤'
-          }
+          { time: '上午', place: '牧志公設市場 & 壺屋通', tag: '市區散策', mapQuery: '第一牧志公設市場', detail: '感受沖繩在地市場氛圍與傳統陶器街景，順路尋找早餐或豬肉蛋飯糰。', note: '注意各店家營業時間與公休日' },
+          { time: '下午', place: '國際通商店街', tag: '逛街/伴手禮', mapQuery: '沖繩國際通', detail: '挑選沖繩黑糖點心、鹽餅乾、伴手禮與扭蛋公仔，累了可回飯店休息。', note: '善用免稅與優惠券，先比價再入手' },
+          { time: '晚間', place: '國際通周邊居酒屋 / 沖繩料理', tag: '晚餐', mapQuery: '那霸 國際通 居酒屋', detail: '四人共享沖繩料理、海葡萄、苦瓜炒蛋與飲品，記錄當日分帳。', note: '先付人與分攤對象即時登錄至記帳頁籤' }
         ]
       },
       {
@@ -864,30 +583,9 @@
         title: '自駕北部 / 中部海岸路線 → PARCO CITY 購物',
         highlight: '取車自駕出發、海景與購物中心行程、晚上返回那霸',
         stops: [
-          {
-            time: '上午',
-            place: '沖繩租車取車出發',
-            tag: '自駕',
-            mapQuery: '那霸市 租車',
-            detail: '核對駕照譯本與護照正本，檢查車況外觀、油表與導航設定後出發。',
-            note: '留意日本靠左行駛與速限標誌'
-          },
-          {
-            time: '下午',
-            place: 'SAN-A 浦添西海岸 PARCO CITY',
-            tag: '大型商場',
-            mapQuery: 'SAN-A 浦添西海岸 PARCO CITY',
-            detail: '無敵海景大型購物商場，集中採買服飾、彩妝、雜貨與伴手禮。',
-            note: '停車位多，可先逛高樓層或海景側'
-          },
-          {
-            time: '晚間',
-            place: 'AEON 永旺夢樂城 / 晚餐',
-            tag: '購物/晚餐',
-            mapQuery: 'AEON 沖繩 那霸',
-            detail: '補充零食、飲料或日用品，返回琉球 Orion 那霸國際通酒店休息。',
-            note: '確認隔日停車與出發時間'
-          }
+          { time: '上午', place: '沖繩租車取車出發', tag: '自駕', mapQuery: '那霸市 租車', detail: '核對駕照譯本與護照正本，檢查車況外觀、油表與導航設定後出發。', note: '留意日本靠左行駛與速限標誌' },
+          { time: '下午', place: 'SAN-A 浦添西海岸 PARCO CITY', tag: '大型商場', mapQuery: 'SAN-A 浦添西海岸 PARCO CITY', detail: '無敵海景大型購物商場，集中採買服飾、彩妝、雜貨與伴手禮。', note: '停車位多，可先逛高樓層或海景側' },
+          { time: '晚間', place: 'AEON 永旺夢樂城 / 晚餐', tag: '購物/晚餐', mapQuery: 'AEON 沖繩 那霸', detail: '補充零食、飲料或日用品，返回琉球 Orion 那霸國際通酒店休息。', note: '確認隔日停車與出發時間' }
         ]
       },
       {
@@ -896,30 +594,9 @@
         title: '南部豐崎 iias & Ashibinaa Outlet → 最後衝刺採買',
         highlight: '前往豐崎購物、Outlet 尋寶、整理行李與分帳對帳',
         stops: [
-          {
-            time: '上午',
-            place: 'iias 沖繩豐崎',
-            tag: '購物/景點',
-            mapQuery: 'iias 沖繩豐崎',
-            detail: '結合購物、水族館與海邊散步的複合式商場，適合白天悠閒逛街。',
-            note: '核對購物清單已買進度'
-          },
-          {
-            time: '下午',
-            place: '沖繩暢貨購物城 Ashibinaa Outlet',
-            tag: 'Outlet',
-            mapQuery: '沖繩 Ashibinaa Outlet',
-            detail: '逛品牌折扣店與最後補齊伴手禮、藥妝或紀念品。',
-            note: '注意行李重量與托運額度'
-          },
-          {
-            time: '晚間',
-            place: '那霸市區晚餐 & 行李打包',
-            tag: '晚餐/打包',
-            mapQuery: '琉球 Orion 那霸國際通酒店',
-            detail: '享用最後一晚沖繩美食，整理託運與隨身行李並核對記帳明細。',
-            note: '液體、行動電源與鋰電池需依規定隨身攜帶'
-          }
+          { time: '上午', place: 'iias 沖繩豐崎', tag: '購物/景點', mapQuery: 'iias 沖繩豐崎', detail: '結合購物、水族館與海邊散步的複合式商場，適合白天悠閒逛街。', note: '核對購物清單已買進度' },
+          { time: '下午', place: '沖繩暢貨購物城 Ashibinaa Outlet', tag: 'Outlet', mapQuery: '沖繩 Ashibinaa Outlet', detail: '逛品牌折扣店與最後補齊伴手禮、藥妝或紀念品。', note: '注意行李重量與托運額度' },
+          { time: '晚間', place: '那霸市區晚餐 & 行李打包', tag: '晚餐/打包', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '享用最後一晚沖繩美食，整理託運與隨身行李並核對記帳明細。', note: '液體、行動電源與鋰電池需依規定隨身攜帶' }
         ]
       },
       {
@@ -928,275 +605,55 @@
         title: '退房還車 → 那霸機場 → 返回桃園機場 → 返抵台中',
         highlight: '飯店退房、平安還車、搭機返台與統聯接駁回台中',
         stops: [
-          {
-            time: '上午',
-            place: '琉球 Orion 那霸國際通酒店 退房 & 還車',
-            tag: '退房/還車',
-            mapQuery: '琉球 Orion 那霸國際通酒店',
-            detail: '檢查房間物品是否遺漏，加滿油後前往租車公司辦理還車與機場接駁。',
-            note: '保留加油收據與還車確認單'
-          },
-          {
-            time: '中午 / 下午',
-            place: '那霸機場 → 台灣虎航返台',
-            tag: '返程航班',
-            mapQuery: '那霸機場',
-            detail: '辦理登機與行李託運，通過安檢後候機返回桃園國際機場。',
-            note: '留意登機門變更與起飛時間'
-          },
-          {
-            time: '晚間',
-            place: '桃園機場 → 統聯客運返回台中',
-            tag: '返家接駁',
-            mapQuery: '台中市 統聯客運',
-            detail: '入境提領行李後搭乘統聯客運返回台中，完成五天四夜沖繩之旅並結算分帳。',
-            note: '到「記帳」頁籤確認最後誰欠誰轉帳金額'
-          }
+          { time: '上午', place: '琉球 Orion 那霸國際通酒店 退房 & 還車', tag: '退房/還車', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '檢查房間物品是否遺漏，加滿油後前往租車公司辦理還車與機場接駁。', note: '保留加油收據與還車確認單' },
+          { time: '中午 / 下午', place: '那霸機場 → 台灣虎航返台', tag: '返程航班', mapQuery: '那霸機場', detail: '辦理登機與行李託運，通過安檢後候機返回桃園國際機場。', note: '留意登機門變更與起飛時間' },
+          { time: '晚間', place: '桃園機場 → 統聯客運返回台中', tag: '返家接駁', mapQuery: '台中市 統聯客運', detail: '入境提領行李後搭乘統聯客運返回台中，完成五天四夜沖繩之旅並結算分帳。', note: '到「記帳」頁籤確認最後誰欠誰轉帳金額' }
         ]
       }
     ];
 
-    /**
-     * 美食專區預設資料（包含四間豬肉蛋飯糰）
-     */
     const DEFAULT_FOOD = [
-      {
-        id: 'food-onigiri-honten',
-        title: '豬肉蛋飯糰本店（牧志市場）',
-        url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('豬肉蛋飯糰 本店 牧志市場'),
-        note: '📍 地理位置：牧志市場旁｜特色口味：經典豬肉蛋、炸蝦塔塔、沖繩苦瓜天婦羅口味｜適合時段：早餐 / 早午餐（熱門時段易排隊）',
-        photos: []
-      },
-      {
-        id: 'food-onigiri-potama-naha',
-        title: '珀塔瑪（那霸市區）',
-        url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('珀塔瑪 豬肉蛋飯糰 那霸'),
-        note: '📍 地理位置：那霸市區｜特色口味：厚切午餐肉搭配滑嫩炒蛋與海苔，口味多元｜適合時段：早餐 / 外帶野餐',
-        photos: []
-      },
-      {
-        id: 'food-onigiri-potama-kokusai',
-        title: 'Potama 國際通店',
-        url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Potama 豬肉蛋飯糰 國際通'),
-        note: '📍 地理位置：國際通沿線｜特色口味：現點現做豬肉蛋飯糰，份量紮實、搭配湯品很暖胃｜適合時段：早餐 / 下午點心',
-        photos: []
-      },
-      {
-        id: 'food-onigiri-chouchou',
-        title: 'ChouChou 豬肉蛋飯糰',
-        url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('ChouChou 豬肉蛋飯糰 沖繩'),
-        note: '📍 地理位置：沖繩市區｜特色口味：造型與配料豐富、口感清爽不膩｜適合時段：早餐 / 輕食午餐',
-        photos: []
-      }
+      { id: 'food-onigiri-honten', title: '豬肉蛋飯糰本店（牧志市場）', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('豬肉蛋飯糰 本店 牧志市場'), note: '📍 地理位置：牧志市場旁｜特色口味：經典豬肉蛋、炸蝦塔塔、沖繩苦瓜天婦羅口味｜適合時段：早餐 / 早午餐（熱門時段易排隊）', photos: [] },
+      { id: 'food-onigiri-potama-naha', title: '珀塔瑪（那霸市區）', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('珀塔瑪 豬肉蛋飯糰 那霸'), note: '📍 地理位置：那霸市區｜特色口味：厚切午餐肉搭配滑嫩炒蛋與海苔，口味多元｜適合時段：早餐 / 外帶野餐', photos: [] },
+      { id: 'food-onigiri-potama-kokusai', title: 'Potama 國際通店', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Potama 豬肉蛋飯糰 國際通'), note: '📍 地理位置：國際通沿線｜特色口味：現點現做豬肉蛋飯糰，份量紮實、搭配湯品很暖胃｜適合時段：早餐 / 下午點心', photos: [] },
+      { id: 'food-onigiri-chouchou', title: 'ChouChou 豬肉蛋飯糰', url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('ChouChou 豬肉蛋飯糰 沖繩'), note: '📍 地理位置：沖繩市區｜特色口味：造型與配料豐富、口感清爽不膩｜適合時段：早餐 / 輕食午餐', photos: [] }
     ];
 
-    /**
-     * 記帳預設資料（含工作表既有項目）
-     */
     const DEFAULT_EXPENSES = [
-      {
-        id: 'exp-flight',
-        date: '行前',
-        title: '2人虎航機票',
-        amount: 16800,
-        payer: 'TOM',
-        splitWith: ['TOM', 'PISSA'],
-        note: '含 15/30KG 行李額度說明'
-      },
-      {
-        id: 'exp-hotel',
-        date: '行前',
-        title: '琉球Orion那霸國際通酒店',
-        amount: 22400,
-        payer: 'PISSA',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '易遊網預訂（12/20–12/24 四晚）'
-      },
-      {
-        id: 'exp-car',
-        date: '行前',
-        title: '租車自駕',
-        amount: 6800,
-        payer: 'DANNY',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '丹尼已付款（含基本保險）'
-      },
-      {
-        id: 'exp-esim',
-        date: '行前',
-        title: 'esim網路',
-        amount: 1600,
-        payer: 'DANNY',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '丹尼已付款（五天高速流量方案）'
-      },
-      {
-        id: 'exp-bus',
-        date: '12/20',
-        title: '12/20統聯台中-桃園機場',
-        amount: 1200,
-        payer: 'LUUU',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '12/20 13:01 發車車票'
-      },
-      {
-        id: 'exp-insurance',
-        date: '行前',
-        title: '富邦旅平險+不便險',
-        amount: 2400,
-        payer: 'TOM',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '五天海外旅遊平安險與不便險'
-      },
-      {
-        id: 'exp-suica',
-        date: '12/20',
-        title: '西瓜卡',
-        amount: 2000,
-        payer: 'LUUU',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '交通卡儲值 / 預備金'
-      },
-      {
-        id: 'exp-jpy',
-        date: '12/20',
-        title: '日幣現金',
-        amount: 12000,
-        payer: 'DANNY',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '共同現金零用金（折合台幣）'
-      },
-      {
-        id: 'exp-food',
-        date: '12/21',
-        title: '餐費',
-        amount: 5600,
-        payer: 'PISSA',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '沖繩料理與餐飲聚餐'
-      },
-      {
-        id: 'exp-souvenir',
-        date: '12/22',
-        title: '伴手禮',
-        amount: 3200,
-        payer: 'LUUU',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '黑糖點心與名產伴手禮'
-      },
-      {
-        id: 'exp-shopping',
-        date: '12/23',
-        title: '購物',
-        amount: 4400,
-        payer: 'TOM',
-        splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'],
-        note: '商場與 Outlet 共同採買'
-      }
+      { id: 'exp-flight', date: '行前', title: '2人虎航機票', amount: 16800, payer: 'TOM', splitWith: ['TOM', 'PISSA'], note: '含 15/30KG 行李額度說明' },
+      { id: 'exp-hotel', date: '行前', title: '琉球Orion那霸國際通酒店', amount: 22400, payer: 'PISSA', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '易遊網預訂（12/20–12/24 四晚）' },
+      { id: 'exp-car', date: '行前', title: '租車自駕', amount: 6800, payer: 'DANNY', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '丹尼已付款（含基本保險）' },
+      { id: 'exp-esim', date: '行前', title: 'esim網路', amount: 1600, payer: 'DANNY', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '丹尼已付款（五天高速流量方案）' },
+      { id: 'exp-bus', date: '12/20', title: '12/20統聯台中-桃園機場', amount: 1200, payer: 'LUUU', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '12/20 13:01 發車車票' },
+      { id: 'exp-insurance', date: '行前', title: '富邦旅平險+不便險', amount: 2400, payer: 'TOM', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '五天海外旅遊平安險與不便險' },
+      { id: 'exp-suica', date: '12/20', title: '西瓜卡', amount: 2000, payer: 'LUUU', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '交通卡儲值 / 預備金' },
+      { id: 'exp-jpy', date: '12/20', title: '日幣現金', amount: 12000, payer: 'DANNY', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '共同現金零用金（折合台幣）' },
+      { id: 'exp-food', date: '12/21', title: '餐費', amount: 5600, payer: 'PISSA', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '沖繩料理與餐飲聚餐' },
+      { id: 'exp-souvenir', date: '12/22', title: '伴手禮', amount: 3200, payer: 'LUUU', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '黑糖點心與名產伴手禮' },
+      { id: 'exp-shopping', date: '12/23', title: '購物', amount: 4400, payer: 'TOM', splitWith: ['TOM', 'PISSA', 'LUUU', 'DANNY'], note: '商場與 Outlet 共同採買' }
     ];
 
-    /**
-     * 購物清單預設資料
-     */
     const DEFAULT_SHOPPING = [
-      {
-        id: 'shop-1',
-        category: 'PARCO CITY',
-        name: '海景商場服飾與配件',
-        owner: 'PISSA',
-        note: '留意折扣與免稅櫃檯',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-2',
-        category: 'AEON',
-        name: '沖繩限定零食與飲料',
-        owner: 'ALL',
-        note: '回飯店當宵夜或分送親友',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-3',
-        category: 'iias沖繩豐崎',
-        name: '生活雜貨與選物',
-        owner: 'LUUU',
-        note: '查看限定款式',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-4',
-        category: 'Ashibinaa Outlet',
-        name: '運動鞋款與外套',
-        owner: 'DANNY',
-        note: '比對尺寸與 Outlet 優惠',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-5',
-        category: '伴手禮/零食',
-        name: '黑糖餅乾 / 紅芋塔 / 沖繩鹽餅乾',
-        owner: 'ALL',
-        note: '確認保存期限與盒數',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-6',
-        category: '藥妝/保養',
-        name: '常備藥品、眼藥水與保濕面膜',
-        owner: 'TOM',
-        note: '先列好清單避免重複購買',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-7',
-        category: '公仔/扭蛋',
-        name: '沖繩特色扭蛋 / 角色公仔',
-        owner: 'ALL',
-        note: '準備足夠百元日圓硬幣',
-        checked: false,
-        photos: []
-      },
-      {
-        id: 'shop-8',
-        category: '寵物用品',
-        name: '寵物零食與外出小配件',
-        owner: 'PISSA',
-        note: '留意成分標示與入境檢疫規定',
-        checked: false,
-        photos: []
-      }
+      { id: 'shop-1', category: 'PARCO CITY', name: '海景商場服飾與配件', owner: 'PISSA', note: '留意折扣與免稅櫃檯', checked: false, photos: [] },
+      { id: 'shop-2', category: 'AEON', name: '沖繩限定零食與飲料', owner: 'ALL', note: '回飯店當宵夜或分送親友', checked: false, photos: [] },
+      { id: 'shop-3', category: 'iias沖繩豐崎', name: '生活雜貨與選物', owner: 'LUUU', note: '查看限定款式', checked: false, photos: [] },
+      { id: 'shop-4', category: 'Ashibinaa Outlet', name: '運動鞋款與外套', owner: 'DANNY', note: '比對尺寸與 Outlet 優惠', checked: false, photos: [] },
+      { id: 'shop-5', category: '伴手禮/零食', name: '黑糖餅乾 / 紅芋塔 / 沖繩鹽餅乾', owner: 'ALL', note: '確認保存期限與盒數', checked: false, photos: [] },
+      { id: 'shop-6', category: '藥妝/保養', name: '常備藥品、眼藥水與保濕面膜', owner: 'TOM', note: '先列好清單避免重複購買', checked: false, photos: [] },
+      { id: 'shop-7', category: '公仔/扭蛋', name: '沖繩特色扭蛋 / 角色公仔', owner: 'ALL', note: '準備足夠百元日圓硬幣', checked: false, photos: [] },
+      { id: 'shop-8', category: '寵物用品', name: '寵物零食與外出小配件', owner: 'PISSA', note: '留意成分標示與入境檢疫規定', checked: false, photos: [] }
     ];
 
-    /**
-     * 其他頁籤預設資料
-     */
     const DEFAULT_OTHERS = [
-      {
-        id: 'other-fubon-insurance',
-        title: '富邦旅平險投保查詢',
-        url: 'https://b2c.518fb.com/UploadAttach/orderQuery.do?unionCode=B2C',
-        note: '點擊上方連結可查詢富邦旅平險／不便險保單紀錄與證明文件',
-        photos: []
-      }
+      { id: 'other-fubon-insurance', title: '富邦旅平險投保查詢', url: 'https://b2c.518fb.com/UploadAttach/orderQuery.do?unionCode=B2C', note: '點擊上方連結可查詢富邦旅平險／不便險保單紀錄與證明文件', photos: [] }
     ];
 
-    /**
-     * 安全讀取與儲存 JSON 至 localStorage
-     */
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (parsed !== null && parsed !== undefined) {
-            return parsed;
-          }
+          if (parsed !== null && parsed !== undefined) return parsed;
         }
       } catch (err) {
         console.warn('讀取 localStorage 失敗:', key, err);
@@ -1213,9 +670,6 @@
       }
     }
 
-    /**
-     * 應用程式狀態管理
-     */
     const validTabs = ['itinerary', 'food', 'expenses', 'shopping', 'others'];
     const savedTab = localStorage.getItem(STORAGE_KEYS.TAB);
     const savedRole = localStorage.getItem(STORAGE_KEYS.ROLE);
@@ -1236,9 +690,6 @@
       pendingOtherPhotos: []
     };
 
-    /**
-     * 工具函式：金額格式化、HTML 跳脫、Google 地圖連結與 Toast 提示
-     */
     function formatMoney(num) {
       const n = Number(num) || 0;
       return '$' + Math.round(n).toLocaleString('zh-Hant-TW');
@@ -1265,60 +716,23 @@
       textEl.textContent = message;
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, 2600);
+      toastTimer = setTimeout(() => { box.classList.add('hidden'); }, 2600);
     }
 
-    function dismissBanner() {
-      const banner = document.getElementById('privacyBanner');
-      if (banner) banner.classList.add('hidden');
-      localStorage.setItem(STORAGE_KEYS.BANNER_DISMISSED, '1');
-    }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function scrollToBottom() { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); }
 
-    /**
-     * 平滑滾動到最上方 / 最下方
-     */
-    function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function scrollToBottom() {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
-    }
-
-    /**
-     * 角色切換與視角同步
-     */
     function renderRoleSwitcher() {
       const group = document.getElementById('roleButtonGroup');
       const select = document.getElementById('mobileRoleSelect');
-
       if (group) {
         group.innerHTML = MEMBERS.map((member) => {
           const active = state.role === member;
-          return `
-            <button
-              type="button"
-              onclick="selectRole('${member}')"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                active
-                  ? 'bg-morandi-sage text-white shadow-2xs'
-                  : 'text-morandi-muted hover:text-morandi-ink'
-              }"
-            >
-              ${member}
-            </button>
-          `;
+          return `<button type="button" onclick="selectRole('${member}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-morandi-sage text-white shadow-2xs' : 'text-morandi-muted hover:text-morandi-ink'}">${member}</button>`;
         }).join('');
       }
-
       if (select) {
-        select.innerHTML = MEMBERS.map((member) => `
-          <option value="${member}" ${state.role === member ? 'selected' : ''}>
-            檢視角色：${member}
-          </option>
-        `).join('');
+        select.innerHTML = MEMBERS.map((member) => `<option value="${member}" ${state.role === member ? 'selected' : ''}>檢視角色：${member}</option>`).join('');
       }
     }
 
@@ -1327,19 +741,15 @@
       if (!bar) return;
       bar.innerHTML = `
         <div class="flex items-center gap-2 min-w-0">
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-morandi-sageSoft text-morandi-sage">
-            ${escapeHtml(state.role)}
-          </span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-morandi-sageSoft text-morandi-sage">${escapeHtml(state.role)}</span>
           <span class="text-morandi-ink/85 truncate">${escapeHtml(ROLE_NOTES[state.role] || '')}</span>
         </div>
-        <span class="shrink-0 text-[11px] text-morandi-muted hidden sm:inline">已同步所有頁籤</span>
+        <span class="shrink-0 text-[11px] text-morandi-muted hidden sm:inline">已連結 GAS 雲端同步</span>
       `;
     }
 
     function updateRoleNameSpans() {
-      document.querySelectorAll('.current-role-name').forEach((el) => {
-        el.textContent = state.role;
-      });
+      document.querySelectorAll('.current-role-name').forEach((el) => { el.textContent = state.role; });
     }
 
     function selectRole(newRole) {
@@ -1354,14 +764,10 @@
       showToast(`已切換至 ${newRole} 檢視視角`);
     }
 
-    /**
-     * 頁籤切換
-     */
     function switchTab(tabName) {
       if (!validTabs.includes(tabName)) tabName = 'itinerary';
       state.tab = tabName;
       localStorage.setItem(STORAGE_KEYS.TAB, tabName);
-
       validTabs.forEach((name) => {
         const panel = document.getElementById('panel-' + name);
         const btn = document.getElementById('tab-' + name);
@@ -1373,49 +779,21 @@
             : 'py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg';
         }
       });
-
       if (tabName === 'food') renderFood();
       if (tabName === 'expenses') renderExpenses();
       if (tabName === 'shopping') renderShopping();
       if (tabName === 'others') renderOthers();
     }
 
-    /**
-     * 行程表：日期篩選與卡片收合展開
-     */
     function renderDateFilterBar() {
       const bar = document.getElementById('dateFilterBar');
       if (!bar) return;
-
-      const allBtn = `
-        <button
-          type="button"
-          onclick="setDateFilter('ALL')"
-          class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-            state.dateFilter === 'ALL'
-              ? 'bg-morandi-ink text-white'
-              : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'
-          }"
-        >
-          全部日期（5天）
-        </button>
-      `;
-
+      const allBtn = `<button type="button" onclick="setDateFilter('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${state.dateFilter === 'ALL' ? 'bg-morandi-ink text-white' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'}">全部日期（5天）</button>`;
       const dayBtns = ITINERARY_DAYS.map((day, idx) => {
         const active = state.dateFilter === day.id;
         const theme = DAY_THEMES[idx % DAY_THEMES.length];
-        return `
-          <button
-            type="button"
-            onclick="setDateFilter('${day.id}')"
-            style="background-color: ${active ? theme.badgeBg : '#F6F5F0'}; color: ${active ? theme.badgeText : '#6E7570'}; border-color: ${active ? theme.border : 'transparent'};"
-            class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition"
-          >
-            ${escapeHtml(day.dateLabel)}
-          </button>
-        `;
+        return `<button type="button" onclick="setDateFilter('${day.id}')" style="background-color: ${active ? theme.badgeBg : '#F6F5F0'}; color: ${active ? theme.badgeText : '#6E7570'}; border-color: ${active ? theme.border : 'transparent'};" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition">${escapeHtml(day.dateLabel)}</button>`;
       }).join('');
-
       bar.innerHTML = allBtn + dayBtns;
     }
 
@@ -1428,11 +806,8 @@
 
     function toggleDayCollapse(dayId) {
       const idx = state.collapsedDays.indexOf(dayId);
-      if (idx >= 0) {
-        state.collapsedDays.splice(idx, 1);
-      } else {
-        state.collapsedDays.push(dayId);
-      }
+      if (idx >= 0) state.collapsedDays.splice(idx, 1);
+      else state.collapsedDays.push(dayId);
       saveJson(STORAGE_KEYS.COLLAPSED_DAYS, state.collapsedDays);
       renderItinerary();
     }
@@ -1447,92 +822,37 @@
     function renderItinerary() {
       const container = document.getElementById('itineraryList');
       if (!container) return;
-
-      const filteredDays = state.dateFilter === 'ALL'
-        ? ITINERARY_DAYS
-        : ITINERARY_DAYS.filter((d) => d.id === state.dateFilter);
-
+      const filteredDays = state.dateFilter === 'ALL' ? ITINERARY_DAYS : ITINERARY_DAYS.filter((d) => d.id === state.dateFilter);
       container.innerHTML = filteredDays.map((day) => {
         const dayIndex = ITINERARY_DAYS.findIndex((item) => item.id === day.id);
         const theme = DAY_THEMES[dayIndex % DAY_THEMES.length];
         const isCollapsed = state.collapsedDays.includes(day.id);
-
         return `
-          <article
-            class="rounded-2xl shadow-2xs overflow-hidden border transition-all"
-            style="background-color: ${theme.bg}; border-color: ${theme.border}; border-left-width: 5px;"
-          >
-            <!-- 標題列（無 D1~D5 字樣，只顯示日期如 12/20(日)） -->
-            <button
-              type="button"
-              onclick="toggleDayCollapse('${day.id}')"
-              aria-expanded="${!isCollapsed}"
-              class="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-3 transition"
-              onmouseover="this.style.backgroundColor='${theme.headerHover}'"
-              onmouseout="this.style.backgroundColor='transparent'"
-            >
+          <article class="rounded-2xl shadow-2xs overflow-hidden border transition-all" style="background-color: ${theme.bg}; border-color: ${theme.border}; border-left-width: 5px;">
+            <button type="button" onclick="toggleDayCollapse('${day.id}')" aria-expanded="${!isCollapsed}" class="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-3 transition" onmouseover="this.style.backgroundColor='${theme.headerHover}'" onmouseout="this.style.backgroundColor='transparent'">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span
-                    class="text-xs font-bold px-2.5 py-1 rounded-full"
-                    style="background-color: ${theme.badgeBg}; color: ${theme.badgeText};"
-                  >
-                    ${escapeHtml(day.dateLabel)}
-                  </span>
-                  <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-white/85 text-morandi-muted border border-black/5">
-                    ${day.stops.length} 個行程點
-                  </span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background-color: ${theme.badgeBg}; color: ${theme.badgeText};">${escapeHtml(day.dateLabel)}</span>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-white/85 text-morandi-muted border border-black/5">${day.stops.length} 個行程點</span>
                 </div>
-                <h2 class="text-base sm:text-lg font-bold text-morandi-ink mt-2 leading-snug">
-                  ${escapeHtml(day.title)}
-                </h2>
-                <p class="text-xs sm:text-sm text-morandi-muted mt-1">
-                  ${escapeHtml(day.highlight)}
-                </p>
+                <h2 class="text-base sm:text-lg font-bold text-morandi-ink mt-2 leading-snug">${escapeHtml(day.title)}</h2>
+                <p class="text-xs sm:text-sm text-morandi-muted mt-1">${escapeHtml(day.highlight)}</p>
               </div>
-              <span
-                class="shrink-0 mt-1 w-8 h-8 rounded-full bg-white/85 border border-black/5 flex items-center justify-center text-xs text-morandi-ink/70 transition-transform duration-200 ${
-                  isCollapsed ? '' : 'rotate-180'
-                }"
-                aria-hidden="true"
-              >
-                ▼
-              </span>
+              <span class="shrink-0 mt-1 w-8 h-8 rounded-full bg-white/85 border border-black/5 flex items-center justify-center text-xs text-morandi-ink/70 transition-transform duration-200 ${isCollapsed ? '' : 'rotate-180'}" aria-hidden="true">▼</span>
             </button>
-
-            <!-- 行程細項列表 -->
-            <div
-              class="${isCollapsed ? 'hidden' : 'block'} px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t space-y-3.5"
-              style="border-color: ${theme.border}66;"
-            >
+            <div class="${isCollapsed ? 'hidden' : 'block'} px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t space-y-3.5" style="border-color: ${theme.border}66;">
               ${day.stops.map((stop) => `
                 <div class="relative pl-4 border-l-2" style="border-color: ${theme.line};">
                   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap min-w-0">
                       <span class="text-xs font-semibold shrink-0" style="color: ${theme.badgeText};">${escapeHtml(stop.time)}</span>
                       <h3 class="text-sm sm:text-base font-bold text-morandi-ink">${escapeHtml(stop.place)}</h3>
-                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/85 text-morandi-muted border border-black/5">
-                        ${escapeHtml(stop.tag)}
-                      </span>
+                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/85 text-morandi-muted border border-black/5">${escapeHtml(stop.tag)}</span>
                     </div>
-                    <a
-                      href="${getGoogleMapsUrl(stop.mapQuery || stop.place)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white/95 text-morandi-slateBlue border border-morandi-slateBlue/25 hover:bg-morandi-slateBlue hover:text-white transition"
-                    >
-                      <span>📍</span>
-                      <span>Google 地圖</span>
-                    </a>
+                    <a href="${getGoogleMapsUrl(stop.mapQuery || stop.place)}" target="_blank" rel="noopener noreferrer" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white/95 text-morandi-slateBlue border border-morandi-slateBlue/25 hover:bg-morandi-slateBlue hover:text-white transition"><span>📍</span><span>Google 地圖</span></a>
                   </div>
-                  <p class="text-xs sm:text-sm text-morandi-ink/85 mt-1 leading-relaxed">
-                    ${escapeHtml(stop.detail)}
-                  </p>
-                  ${stop.note ? `
-                    <div class="mt-1.5 text-xs bg-white/85 border border-black/5 text-morandi-ink/90 px-2.5 py-1.5 rounded-xl inline-block leading-relaxed">
-                      📌 重點/備註：${escapeHtml(stop.note)}
-                    </div>
-                  ` : ''}
+                  <p class="text-xs sm:text-sm text-morandi-ink/85 mt-1 leading-relaxed">${escapeHtml(stop.detail)}</p>
+                  ${stop.note ? `<div class="mt-1.5 text-xs bg-white/85 border border-black/5 text-morandi-ink/90 px-2.5 py-1.5 rounded-xl inline-block leading-relaxed">📌 重點/備註：${escapeHtml(stop.note)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -1541,32 +861,20 @@
       }).join('');
     }
 
-    /**
-     * 圖片壓縮工具（最大寬度 800px，JPEG 品質 0.72）
-     */
     function compressImageFile(file, maxWidth = 800, quality = 0.72) {
       return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith('image/')) {
-          reject(new Error('非圖片檔案'));
-          return;
-        }
+        if (!file || !file.type.startsWith('image/')) { reject(new Error('非圖片檔案')); return; }
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('讀取圖片失敗'));
         reader.onload = (e) => {
           const img = new Image();
           img.onerror = () => reject(new Error('載入圖片失敗'));
           img.onload = () => {
-            let width = img.width;
-            let height = img.height;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
+            let width = img.width, height = img.height;
+            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
@@ -1575,69 +883,43 @@
       });
     }
 
-    /**
-     * 燈箱預覽控制
-     */
     function openLightbox(src) {
       const modal = document.getElementById('photoLightbox');
       const img = document.getElementById('lightboxImage');
       if (!modal || !img) return;
-      img.src = src;
-      modal.classList.remove('hidden');
+      img.src = src; modal.classList.remove('hidden');
     }
 
     function closeLightbox(event) {
       const modal = document.getElementById('photoLightbox');
-      if (!modal) return;
-      if (event && event.target && event.target.id === 'lightboxImage') return;
+      if (!modal || (event && event.target && event.target.id === 'lightboxImage')) return;
       modal.classList.add('hidden');
     }
 
-    /**
-     * 美食專區：新增、編輯、刪除、相片管理與渲染
-     */
     async function handleFoodFormPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在處理與壓縮美食相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
-        state.pendingFoodPhotos.push(...compressedList);
+        const uploadedList = await processAndUploadImages(files);
+        state.pendingFoodPhotos.push(...uploadedList);
         renderPendingFoodPhotos();
-        showToast(`已加入 ${compressedList.length} 張相片`);
+        showToast(`已加入 ${uploadedList.length} 張相片`);
       } catch (err) {
         console.error(err);
         showToast('部分相片處理失敗，請重試');
-      } finally {
-        event.target.value = '';
-      }
+      } finally { event.target.value = ''; }
     }
 
-    function removePendingFoodPhoto(index) {
-      state.pendingFoodPhotos.splice(index, 1);
-      renderPendingFoodPhotos();
-    }
+    function removePendingFoodPhoto(index) { state.pendingFoodPhotos.splice(index, 1); renderPendingFoodPhotos(); }
 
     function renderPendingFoodPhotos() {
       const container = document.getElementById('foodPhotoPreview');
       if (!container) return;
       container.innerHTML = state.pendingFoodPhotos.map((src, idx) => `
         <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-morandi-bg">
-          <img
-            src="${src}"
-            alt="待上傳美食相片 ${idx + 1}"
-            onclick="openLightbox('${src}')"
-            class="w-full h-full object-cover cursor-pointer"
-          />
-          <button
-            type="button"
-            onclick="removePendingFoodPhoto(${idx})"
-            aria-label="刪除相片"
-            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-          >
-            ×
-          </button>
+          <img src="${src}" alt="待上傳美食相片 ${idx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" onclick="removePendingFoodPhoto(${idx})" aria-label="刪除相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
         </div>
       `).join('');
     }
@@ -1648,31 +930,22 @@
       const title = document.getElementById('foodTitle').value.trim();
       const url = document.getElementById('foodUrl').value.trim();
       const note = document.getElementById('foodNote').value.trim();
-
-      if (!title) {
-        showToast('請輸入美食名稱');
-        return;
-      }
-
+      if (!title) { showToast('請輸入美食名稱'); return; }
+      let savedFoodItem = null;
       if (editId) {
-        state.food = state.food.map((item) =>
-          item.id === editId
-            ? { ...item, title, url, note, photos: [...state.pendingFoodPhotos] }
-            : item
-        );
+        state.food = state.food.map((item) => {
+          if (item.id !== editId) return item;
+          savedFoodItem = { ...item, title, url, note, photos: [...state.pendingFoodPhotos] };
+          return savedFoodItem;
+        });
         showToast('已更新美食項目');
       } else {
-        state.food.unshift({
-          id: 'food-' + Date.now(),
-          title,
-          url,
-          note,
-          photos: [...state.pendingFoodPhotos]
-        });
+        savedFoodItem = { id: 'food-' + Date.now(), title, url, note, photos: [...state.pendingFoodPhotos] };
+        state.food.unshift(savedFoodItem);
         showToast('已新增美食項目');
       }
-
       saveJson(STORAGE_KEYS.FOOD, state.food);
+      if (savedFoodItem) gasUpsert('food', savedFoodItem);
       cancelEditFoodItem();
       renderFood();
     }
@@ -1680,14 +953,12 @@
     function startEditFoodItem(id) {
       const target = state.food.find((item) => item.id === id);
       if (!target) return;
-
       document.getElementById('foodEditId').value = target.id;
       document.getElementById('foodTitle').value = target.title || '';
       document.getElementById('foodUrl').value = target.url || '';
       document.getElementById('foodNote').value = target.note || '';
       state.pendingFoodPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
       renderPendingFoodPhotos();
-
       document.getElementById('foodFormTitle').textContent = '✏️ 編輯美食項目';
       document.getElementById('foodSubmitBtn').textContent = '儲存修改';
       document.getElementById('cancelFoodEditBtn').classList.remove('hidden');
@@ -1701,7 +972,6 @@
       document.getElementById('foodNote').value = '';
       state.pendingFoodPhotos = [];
       renderPendingFoodPhotos();
-
       document.getElementById('foodFormTitle').textContent = '➕ 新增美食項目';
       document.getElementById('foodSubmitBtn').textContent = '加入美食清單';
       document.getElementById('cancelFoodEditBtn').classList.add('hidden');
@@ -1710,9 +980,8 @@
     function deleteFoodItem(id) {
       state.food = state.food.filter((item) => item.id !== id);
       saveJson(STORAGE_KEYS.FOOD, state.food);
-      if (document.getElementById('foodEditId').value === id) {
-        cancelEditFoodItem();
-      }
+      gasDelete('food', id);
+      if (document.getElementById('foodEditId').value === id) cancelEditFoodItem();
       renderFood();
       showToast('已刪除該筆美食項目');
     }
@@ -1720,34 +989,37 @@
     async function handleAddPhotosToFoodItem(itemId, event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在壓縮並儲存美食相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
+        const uploadedList = await processAndUploadImages(files);
+        let updatedFood = null;
         state.food = state.food.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          return { ...item, photos: [...existing, ...compressedList] };
+          updatedFood = { ...item, photos: [...existing, ...uploadedList] };
+          return updatedFood;
         });
         saveJson(STORAGE_KEYS.FOOD, state.food);
+        if (updatedFood) gasUpsert('food', updatedFood);
         renderFood();
-        showToast(`已新增 ${compressedList.length} 張相片`);
+        showToast(`已新增 ${uploadedList.length} 張相片`);
       } catch (err) {
         console.error(err);
         showToast('相片儲存失敗');
-      } finally {
-        event.target.value = '';
-      }
+      } finally { event.target.value = ''; }
     }
 
     function deletePhotoFromFoodItem(itemId, photoIndex) {
+      let updatedFood = null;
       state.food = state.food.map((item) => {
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        return { ...item, photos };
+        updatedFood = { ...item, photos };
+        return updatedFood;
       });
       saveJson(STORAGE_KEYS.FOOD, state.food);
+      if (updatedFood) gasUpsert('food', updatedFood);
       renderFood();
       showToast('已刪除該張相片');
     }
@@ -1757,143 +1029,59 @@
       const countEl = document.getElementById('foodCountText');
       if (countEl) countEl.textContent = `共 ${state.food.length} 筆`;
       if (!container) return;
-
       if (state.food.length === 0) {
-        container.innerHTML = `
-          <div class="md:col-span-2 bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">
-            目前尚未新增美食項目，可使用上方表單建立！
-          </div>
-        `;
+        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前尚未新增美食項目，可使用上方表單建立！</div>`;
         return;
       }
-
       container.innerHTML = state.food.map((item) => {
         const photos = Array.isArray(item.photos) ? item.photos : [];
-        const mapLink = item.url && item.url.trim()
-          ? item.url.trim()
-          : getGoogleMapsUrl(item.title + ' 沖繩');
-
+        const mapLink = item.url && item.url.trim() ? item.url.trim() : getGoogleMapsUrl(item.title + ' 沖繩');
         return `
           <article class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border shadow-2xs flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <h4 class="text-base font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h4>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onclick="startEditFoodItem('${item.id}')"
-                    class="text-xs font-semibold px-2.5 py-1 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition"
-                  >
-                    ✏️ 編輯
-                  </button>
-                  <button
-                    type="button"
-                    onclick="deleteFoodItem('${item.id}')"
-                    class="text-xs font-semibold px-2.5 py-1 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition"
-                  >
-                    刪除
-                  </button>
+                  <button type="button" onclick="startEditFoodItem('${item.id}')" class="text-xs font-semibold px-2.5 py-1 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition">✏️ 編輯</button>
+                  <button type="button" onclick="deleteFoodItem('${item.id}')" class="text-xs font-semibold px-2.5 py-1 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除</button>
                 </div>
               </div>
-
-              ${item.note ? `
-                <p class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">
-                  ${escapeHtml(item.note)}
-                </p>
-              ` : ''}
-
-              <!-- 相片縮圖網格與補傳 -->
+              ${item.note ? `<p class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 ${photos.map((src, pIdx) => `
                   <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
-                    <img
-                      src="${src}"
-                      alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}"
-                      onclick="openLightbox('${src}')"
-                      class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
-                    />
-                    <button
-                      type="button"
-                      onclick="deletePhotoFromFoodItem('${item.id}', ${pIdx})"
-                      aria-label="刪除此相片"
-                      class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-                    >
-                      ×
-                    </button>
+                    <img src="${src}" alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+                    <button type="button" onclick="deletePhotoFromFoodItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
                   </div>
                 `).join('')}
-
                 <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-dashed border-morandi-border bg-white/80 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
                   <span>＋ 上傳相片</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onchange="handleAddPhotosToFoodItem('${item.id}', event)"
-                    class="hidden"
-                  />
+                  <input type="file" accept="image/*" multiple onchange="handleAddPhotosToFoodItem('${item.id}', event)" class="hidden" />
                 </label>
               </div>
             </div>
-
             <div class="pt-2 border-t border-morandi-border/60 flex items-center justify-between gap-2 flex-wrap">
-              <a
-                href="${escapeHtml(mapLink)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition"
-              >
-                <span>📍</span>
-                <span>${item.url && item.url.trim() ? '開啟連結 / 地圖' : 'Google 地圖'}</span>
-              </a>
-              ${item.url && item.url.trim() ? `
-                <a
-                  href="${getGoogleMapsUrl(item.title + ' 沖繩')}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs font-medium text-morandi-muted hover:text-morandi-slateBlue transition"
-                >
-                  🗺️ 搜尋地圖
-                </a>
-              ` : ''}
+              <a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition"><span>📍</span><span>${item.url && item.url.trim() ? '開啟連結 / 地圖' : 'Google 地圖'}</span></a>
+              ${item.url && item.url.trim() ? `<a href="${getGoogleMapsUrl(item.title + ' 沖繩')}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-morandi-muted hover:text-morandi-slateBlue transition">🗺️ 搜尋地圖</a>` : ''}
             </div>
           </article>
         `;
       }).join('');
     }
 
-    /**
-     * 記帳：分攤勾選、新增、刪除、最小轉帳結算與渲染
-     */
     function renderSplitCheckboxes() {
       const box = document.getElementById('splitCheckboxes');
       if (!box) return;
-
       box.innerHTML = MEMBERS.map((member) => `
         <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-morandi-border bg-morandi-bg/50 cursor-pointer text-xs sm:text-sm font-medium">
-          <input
-            type="checkbox"
-            name="splitMember"
-            value="${member}"
-            checked
-            class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage"
-          />
+          <input type="checkbox" name="splitMember" value="${member}" checked class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
           <span>${member}</span>
         </label>
       `).join('');
     }
 
-    function setAllSplitters(checked) {
-      document.querySelectorAll('input[name="splitMember"]').forEach((cb) => {
-        cb.checked = checked;
-      });
-    }
-
-    function setSplitToCurrentRole() {
-      document.querySelectorAll('input[name="splitMember"]').forEach((cb) => {
-        cb.checked = cb.value === state.role;
-      });
-    }
+    function setAllSplitters(checked) { document.querySelectorAll('input[name="splitMember"]').forEach((cb) => { cb.checked = checked; }); }
+    function setSplitToCurrentRole() { document.querySelectorAll('input[name="splitMember"]').forEach((cb) => { cb.checked = cb.value === state.role; }); }
 
     function handleAddExpense(event) {
       event.preventDefault();
@@ -1903,32 +1091,16 @@
       const payerVal = document.getElementById('expPayer').value;
       const noteVal = document.getElementById('expNote').value.trim();
       const splitWith = Array.from(document.querySelectorAll('input[name="splitMember"]:checked')).map((cb) => cb.value);
-
-      if (!titleVal || !Number.isFinite(amountVal) || amountVal <= 0) {
-        showToast('請輸入有效的項目名稱與金額');
-        return;
-      }
-      if (splitWith.length === 0) {
-        showToast('請至少勾選一位分攤對象');
-        return;
-      }
-
-      state.expenses.unshift({
-        id: 'exp-' + Date.now(),
-        date: dateVal,
-        title: titleVal,
-        amount: Math.round(amountVal),
-        payer: payerVal,
-        splitWith,
-        note: noteVal
-      });
-
+      if (!titleVal || !Number.isFinite(amountVal) || amountVal <= 0) { showToast('請輸入有效的項目名稱與金額'); return; }
+      if (splitWith.length === 0) { showToast('請至少勾選一位分攤對象'); return; }
+      const newExpenseItem = { id: 'exp-' + Date.now(), date: dateVal, title: titleVal, amount: Math.round(amountVal), payer: payerVal, splitWith, note: noteVal };
+      state.expenses.unshift(newExpenseItem);
       saveJson(STORAGE_KEYS.EXPENSES, state.expenses);
+      gasUpsert('expenses', newExpenseItem);
       document.getElementById('expTitle').value = '';
       document.getElementById('expAmount').value = '';
       document.getElementById('expNote').value = '';
       setAllSplitters(true);
-
       renderExpenses();
       showToast('已新增支出紀錄');
     }
@@ -1936,96 +1108,51 @@
     function deleteExpense(id) {
       state.expenses = state.expenses.filter((item) => item.id !== id);
       saveJson(STORAGE_KEYS.EXPENSES, state.expenses);
+      gasDelete('expenses', id);
       renderExpenses();
       showToast('已刪除該筆支出');
     }
 
     function calculateSettlement(expenses) {
-      const paidMap = {};
-      const shareMap = {};
-      const netMap = {};
-
-      MEMBERS.forEach((m) => {
-        paidMap[m] = 0;
-        shareMap[m] = 0;
-        netMap[m] = 0;
-      });
-
+      const paidMap = {}, shareMap = {}, netMap = {};
+      MEMBERS.forEach((m) => { paidMap[m] = 0; shareMap[m] = 0; netMap[m] = 0; });
       let totalAmount = 0;
-
       expenses.forEach((exp) => {
         const amt = Number(exp.amount) || 0;
         const splitters = Array.isArray(exp.splitWith) && exp.splitWith.length > 0 ? exp.splitWith : MEMBERS;
         totalAmount += amt;
         if (paidMap[exp.payer] !== undefined) paidMap[exp.payer] += amt;
-
         const perPerson = amt / splitters.length;
-        splitters.forEach((person) => {
-          if (shareMap[person] !== undefined) shareMap[person] += perPerson;
-        });
+        splitters.forEach((person) => { if (shareMap[person] !== undefined) shareMap[person] += perPerson; });
       });
-
-      MEMBERS.forEach((m) => {
-        netMap[m] = paidMap[m] - shareMap[m];
-      });
-
-      const debtors = MEMBERS
-        .filter((m) => netMap[m] < -0.01)
-        .map((m) => ({ person: m, amount: Math.abs(netMap[m]) }))
-        .sort((a, b) => b.amount - a.amount);
-
-      const creditors = MEMBERS
-        .filter((m) => netMap[m] > 0.01)
-        .map((m) => ({ person: m, amount: netMap[m] }))
-        .sort((a, b) => b.amount - a.amount);
-
+      MEMBERS.forEach((m) => { netMap[m] = paidMap[m] - shareMap[m]; });
+      const debtors = MEMBERS.filter((m) => netMap[m] < -0.01).map((m) => ({ person: m, amount: Math.abs(netMap[m]) })).sort((a, b) => b.amount - a.amount);
+      const creditors = MEMBERS.filter((m) => netMap[m] > 0.01).map((m) => ({ person: m, amount: netMap[m] })).sort((a, b) => b.amount - a.amount);
       const transfers = [];
-      let i = 0;
-      let j = 0;
-
+      let i = 0, j = 0;
       while (i < debtors.length && j < creditors.length) {
-        const debtor = debtors[i];
-        const creditor = creditors[j];
-        const settleAmt = Math.min(debtor.amount, creditor.amount);
-
-        if (Math.round(settleAmt) > 0) {
-          transfers.push({
-            from: debtor.person,
-            to: creditor.person,
-            amount: settleAmt
-          });
-        }
-
-        debtor.amount -= settleAmt;
-        creditor.amount -= settleAmt;
-
-        if (debtor.amount <= 0.01) i++;
-        if (creditor.amount <= 0.01) j++;
+        const settleAmt = Math.min(debtors[i].amount, creditors[j].amount);
+        if (Math.round(settleAmt) > 0) transfers.push({ from: debtors[i].person, to: creditors[j].person, amount: settleAmt });
+        debtors[i].amount -= settleAmt; creditors[j].amount -= settleAmt;
+        if (debtors[i].amount <= 0.01) i++;
+        if (creditors[j].amount <= 0.01) j++;
       }
-
       return { totalAmount, paidMap, shareMap, netMap, transfers };
     }
 
     function renderExpenses() {
       const { totalAmount, paidMap, shareMap, netMap, transfers } = calculateSettlement(state.expenses);
-
       const totalEl = document.getElementById('totalExpenseAmount');
       const countEl = document.getElementById('expenseCountText');
       const rolePaidEl = document.getElementById('currentRolePaidAmount');
       const roleShareEl = document.getElementById('currentRoleShareAmount');
       const roleNetEl = document.getElementById('currentRoleNetAmount');
       const roleNetHintEl = document.getElementById('currentRoleNetHint');
-
       if (totalEl) totalEl.textContent = formatMoney(totalAmount);
       if (countEl) countEl.textContent = `共 ${state.expenses.length} 筆紀錄`;
-
-      const curPaid = paidMap[state.role] || 0;
-      const curShare = shareMap[state.role] || 0;
-      const curNet = netMap[state.role] || 0;
-
+      const curPaid = paidMap[state.role] || 0, curShare = shareMap[state.role] || 0, curNet = netMap[state.role] || 0;
       if (rolePaidEl) rolePaidEl.textContent = formatMoney(curPaid);
       if (roleShareEl) roleShareEl.textContent = `應分攤：${formatMoney(curShare)}`;
-
       if (roleNetEl && roleNetHintEl) {
         if (Math.round(curNet) > 0) {
           roleNetEl.textContent = `+${formatMoney(curNet)}`;
@@ -2041,84 +1168,41 @@
           roleNetHintEl.textContent = '已收支平衡';
         }
       }
-
       const settlementEl = document.getElementById('settlementList');
       if (settlementEl) {
-        if (transfers.length === 0) {
-          settlementEl.innerHTML = `
-            <div class="rounded-xl p-3.5 bg-morandi-sageSoft/70 text-sm text-morandi-ink">
-              ✅ 目前所有支出已平衡，沒有待轉帳的欠款。
-            </div>
-          `;
-        } else {
-          settlementEl.innerHTML = transfers.map((t) => {
-            const involvesCurrent = t.from === state.role || t.to === state.role;
-            return `
-              <div class="flex items-center justify-between gap-2 rounded-xl p-3.5 border ${
-                involvesCurrent
-                  ? 'bg-morandi-terracottaSoft/55 border-morandi-terracotta/40'
-                  : 'bg-morandi-bg/70 border-morandi-border'
-              }">
-                <div class="text-sm font-semibold text-morandi-ink">
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-morandi-border">${escapeHtml(t.from)}</span>
-                  <span class="mx-1.5 text-morandi-terracotta">欠 / 應付</span>
-                  <span class="px-2 py-0.5 rounded-lg bg-white border border-morandi-border">${escapeHtml(t.to)}</span>
-                </div>
-                <div class="text-base font-bold text-morandi-terracotta">
-                  ${formatMoney(t.amount)}
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
+        settlementEl.innerHTML = transfers.length === 0
+          ? `<div class="rounded-xl p-3.5 bg-morandi-sageSoft/70 text-sm text-morandi-ink">✅ 目前所有支出已平衡，沒有待轉帳的欠款。</div>`
+          : transfers.map((t) => {
+              const involvesCurrent = t.from === state.role || t.to === state.role;
+              return `
+                <div class="flex items-center justify-between gap-2 rounded-xl p-3.5 border ${involvesCurrent ? 'bg-morandi-terracottaSoft/55 border-morandi-terracotta/40' : 'bg-morandi-bg/70 border-morandi-border'}">
+                  <div class="text-sm font-semibold text-morandi-ink">
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-morandi-border">${escapeHtml(t.from)}</span>
+                    <span class="mx-1.5 text-morandi-terracotta">欠 / 應付</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-morandi-border">${escapeHtml(t.to)}</span>
+                  </div>
+                  <div class="text-base font-bold text-morandi-terracotta">${formatMoney(t.amount)}</div>
+                </div>`;
+            }).join('');
       }
-
       const breakdownEl = document.getElementById('memberBreakdownGrid');
       if (breakdownEl) {
         breakdownEl.innerHTML = MEMBERS.map((m) => {
-          const net = netMap[m] || 0;
-          const isCurrent = m === state.role;
+          const net = netMap[m] || 0, isCurrent = m === state.role;
           return `
-            <div class="rounded-xl p-3 border ${
-              isCurrent ? 'bg-morandi-sageSoft/50 border-morandi-sage' : 'bg-morandi-bg/50 border-morandi-border'
-            }">
-              <div class="text-xs font-bold text-morandi-ink flex items-center justify-between">
-                <span>${escapeHtml(m)}</span>
-                ${isCurrent ? '<span class="text-[10px] text-morandi-sage">目前</span>' : ''}
-              </div>
+            <div class="rounded-xl p-3 border ${isCurrent ? 'bg-morandi-sageSoft/50 border-morandi-sage' : 'bg-morandi-bg/50 border-morandi-border'}">
+              <div class="text-xs font-bold text-morandi-ink flex items-center justify-between"><span>${escapeHtml(m)}</span>${isCurrent ? '<span class="text-[10px] text-morandi-sage">目前</span>' : ''}</div>
               <div class="text-[11px] text-morandi-muted mt-1">已付：${formatMoney(paidMap[m])}</div>
               <div class="text-[11px] text-morandi-muted">應付：${formatMoney(shareMap[m])}</div>
-              <div class="text-xs font-bold mt-1 ${
-                Math.round(net) > 0
-                  ? 'text-morandi-sage'
-                  : Math.round(net) < 0
-                    ? 'text-morandi-terracotta'
-                    : 'text-morandi-ink'
-              }">
-                淨額：${Math.round(net) > 0 ? '+' : Math.round(net) < 0 ? '-' : ''}${formatMoney(Math.abs(net))}
-              </div>
-            </div>
-          `;
+              <div class="text-xs font-bold mt-1 ${Math.round(net) > 0 ? 'text-morandi-sage' : Math.round(net) < 0 ? 'text-morandi-terracotta' : 'text-morandi-ink'}">淨額：${Math.round(net) > 0 ? '+' : Math.round(net) < 0 ? '-' : ''}${formatMoney(Math.abs(net))}</div>
+            </div>`;
         }).join('');
       }
-
       const filterRelated = document.getElementById('filterRelatedOnly')?.checked || false;
-      const visibleExpenses = filterRelated
-        ? state.expenses.filter((e) => e.payer === state.role || (e.splitWith || []).includes(state.role))
-        : state.expenses;
-
+      const visibleExpenses = filterRelated ? state.expenses.filter((e) => e.payer === state.role || (e.splitWith || []).includes(state.role)) : state.expenses;
       const listEl = document.getElementById('expenseList');
       if (!listEl) return;
-
-      if (visibleExpenses.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 text-sm text-morandi-muted">
-            目前沒有符合條件的支出紀錄
-          </div>
-        `;
-        return;
-      }
-
+      if (visibleExpenses.length === 0) { listEl.innerHTML = `<div class="text-center py-8 text-sm text-morandi-muted">目前沒有符合條件的支出紀錄</div>`; return; }
       listEl.innerHTML = visibleExpenses.map((exp) => {
         const splitters = exp.splitWith && exp.splitWith.length > 0 ? exp.splitWith : MEMBERS;
         const perHead = (Number(exp.amount) || 0) / splitters.length;
@@ -2126,9 +1210,7 @@
           <div class="rounded-xl p-3.5 border border-morandi-border bg-morandi-bg/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white border border-morandi-border text-morandi-muted">
-                  ${escapeHtml(exp.date)}
-                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white border border-morandi-border text-morandi-muted">${escapeHtml(exp.date)}</span>
                 <span class="font-bold text-sm text-morandi-ink">${escapeHtml(exp.title)}</span>
               </div>
               <div class="text-xs text-morandi-muted flex flex-wrap gap-x-3 gap-y-1">
@@ -2139,128 +1221,51 @@
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0 border-t sm:border-t-0 border-morandi-border/60">
               <span class="text-base font-bold text-morandi-ink">${formatMoney(exp.amount)}</span>
-              <button
-                type="button"
-                onclick="deleteExpense('${exp.id}')"
-                class="text-xs px-2.5 py-1 rounded-lg text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition"
-              >
-                刪除
-              </button>
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-xs px-2.5 py-1 rounded-lg text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
-    /**
-     * 購物清單：分類篩選、新增、勾選、刪除、相片管理與渲染
-     */
     function getShoppingCategories() {
-      const set = new Set([
-        'PARCO CITY',
-        'AEON',
-        'iias沖繩豐崎',
-        'Ashibinaa Outlet',
-        '伴手禮/零食',
-        '藥妝/保養',
-        '公仔/扭蛋',
-        '寵物用品',
-        '童裝/母嬰'
-      ]);
-      state.shopping.forEach((item) => {
-        if (item.category) set.add(item.category);
-      });
+      const set = new Set(['PARCO CITY', 'AEON', 'iias沖繩豐崎', 'Ashibinaa Outlet', '伴手禮/零食', '藥妝/保養', '公仔/扭蛋', '寵物用品', '童裝/母嬰']);
+      state.shopping.forEach((item) => { if (item.category) set.add(item.category); });
       return Array.from(set);
     }
 
     function renderShoppingCategoryBar() {
       const bar = document.getElementById('shoppingCategoryBar');
       if (!bar) return;
-
       const cats = getShoppingCategories();
-      if (state.shopCat !== 'ALL' && !cats.includes(state.shopCat)) {
-        state.shopCat = 'ALL';
-      }
-
-      const allBtn = `
-        <button
-          type="button"
-          onclick="setShopCategory('ALL')"
-          class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-            state.shopCat === 'ALL'
-              ? 'bg-morandi-ink text-white'
-              : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'
-          }"
-        >
-          全部分類
-        </button>
-      `;
-
-      const catBtns = cats.map((c) => `
-        <button
-          type="button"
-          onclick="setShopCategory('${escapeHtml(c)}')"
-          class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-            state.shopCat === c
-              ? 'bg-morandi-terracotta text-white'
-              : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'
-          }"
-        >
-          ${escapeHtml(c)}
-        </button>
-      `).join('');
-
+      if (state.shopCat !== 'ALL' && !cats.includes(state.shopCat)) state.shopCat = 'ALL';
+      const allBtn = `<button type="button" onclick="setShopCategory('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.shopCat === 'ALL' ? 'bg-morandi-ink text-white' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'}">全部分類</button>`;
+      const catBtns = cats.map((c) => `<button type="button" onclick="setShopCategory('${escapeHtml(c)}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.shopCat === c ? 'bg-morandi-terracotta text-white' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'}">${escapeHtml(c)}</button>`).join('');
       bar.innerHTML = allBtn + catBtns;
     }
 
-    function setShopCategory(cat) {
-      state.shopCat = cat;
-      renderShoppingCategoryBar();
-      renderShopping();
-    }
+    function setShopCategory(cat) { state.shopCat = cat; renderShoppingCategoryBar(); renderShopping(); }
 
     async function handleNewItemPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在處理與壓縮相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
-        state.pendingNewPhotos.push(...compressedList);
+        const uploadedList = await processAndUploadImages(files);
+        state.pendingNewPhotos.push(...uploadedList);
         renderPendingNewPhotos();
-        showToast(`已加入 ${compressedList.length} 張相片`);
-      } catch (err) {
-        console.error(err);
-        showToast('部分相片處理失敗，請重試');
-      } finally {
-        event.target.value = '';
-      }
+        showToast(`已加入 ${uploadedList.length} 張相片`);
+      } catch (err) { console.error(err); showToast('部分相片處理失敗，請重試'); } finally { event.target.value = ''; }
     }
 
-    function removePendingNewPhoto(index) {
-      state.pendingNewPhotos.splice(index, 1);
-      renderPendingNewPhotos();
-    }
+    function removePendingNewPhoto(index) { state.pendingNewPhotos.splice(index, 1); renderPendingNewPhotos(); }
 
     function renderPendingNewPhotos() {
       const container = document.getElementById('newShopPhotoPreview');
       if (!container) return;
       container.innerHTML = state.pendingNewPhotos.map((src, idx) => `
         <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-morandi-bg">
-          <img
-            src="${src}"
-            alt="待上傳相片 ${idx + 1}"
-            onclick="openLightbox('${src}')"
-            class="w-full h-full object-cover cursor-pointer"
-          />
-          <button
-            type="button"
-            onclick="removePendingNewPhoto(${idx})"
-            aria-label="刪除相片"
-            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-          >
-            ×
-          </button>
+          <img src="${src}" alt="待上傳相片 ${idx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" onclick="removePendingNewPhoto(${idx})" aria-label="刪除相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
         </div>
       `).join('');
     }
@@ -2268,34 +1273,34 @@
     async function handleAddPhotosToExistingItem(itemId, event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在壓縮並儲存相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
+        const uploadedList = await processAndUploadImages(files);
+        let updatedShop = null;
         state.shopping = state.shopping.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          return { ...item, photos: [...existing, ...compressedList] };
+          updatedShop = { ...item, photos: [...existing, ...uploadedList] };
+          return updatedShop;
         });
         saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
+        if (updatedShop) gasUpsert('shopping', updatedShop);
         renderShopping();
-        showToast(`已新增 ${compressedList.length} 張相片`);
-      } catch (err) {
-        console.error(err);
-        showToast('相片儲存失敗');
-      } finally {
-        event.target.value = '';
-      }
+        showToast(`已新增 ${uploadedList.length} 張相片`);
+      } catch (err) { console.error(err); showToast('相片儲存失敗'); } finally { event.target.value = ''; }
     }
 
     function deletePhotoFromItem(itemId, photoIndex) {
+      let updatedShop = null;
       state.shopping = state.shopping.map((item) => {
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        return { ...item, photos };
+        updatedShop = { ...item, photos };
+        return updatedShop;
       });
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
+      if (updatedShop) gasUpsert('shopping', updatedShop);
       renderShopping();
       showToast('已刪除該張相片');
     }
@@ -2306,44 +1311,36 @@
       const name = document.getElementById('shopItemName').value.trim();
       const owner = document.getElementById('shopOwner').value;
       const note = document.getElementById('shopNote').value.trim();
-
-      if (!name) {
-        showToast('請輸入商品名稱');
-        return;
-      }
-
-      state.shopping.unshift({
-        id: 'shop-' + Date.now(),
-        category: cat,
-        name,
-        owner,
-        note,
-        checked: false,
-        photos: [...state.pendingNewPhotos]
-      });
-
+      if (!name) { showToast('請輸入商品名稱'); return; }
+      const newShopItem = { id: 'shop-' + Date.now(), category: cat, name, owner, note, checked: false, photos: [...state.pendingNewPhotos] };
+      state.shopping.unshift(newShopItem);
       state.pendingNewPhotos = [];
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
+      gasUpsert('shopping', newShopItem);
       document.getElementById('shopItemName').value = '';
       document.getElementById('shopNote').value = '';
       renderPendingNewPhotos();
-
       renderShoppingCategoryBar();
       renderShopping();
       showToast('已加入購物清單');
     }
 
     function toggleShoppingItem(id) {
-      state.shopping = state.shopping.map((item) =>
-        item.id === id ? { ...item, checked: !item.checked } : item
-      );
+      let updatedShop = null;
+      state.shopping = state.shopping.map((item) => {
+        if (item.id !== id) return item;
+        updatedShop = { ...item, checked: !item.checked };
+        return updatedShop;
+      });
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
+      if (updatedShop) gasUpsert('shopping', updatedShop);
       renderShopping();
     }
 
     function deleteShoppingItem(id) {
       state.shopping = state.shopping.filter((item) => item.id !== id);
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
+      gasDelete('shopping', id);
       renderShoppingCategoryBar();
       renderShopping();
       showToast('已刪除該購物項目');
@@ -2351,41 +1348,18 @@
 
     function renderShopping() {
       const filterByRole = document.getElementById('filterShoppingByRole')?.checked || false;
-
-      const filtered = state.shopping.filter((item) => {
-        const catMatch = state.shopCat === 'ALL' || item.category === state.shopCat;
-        const roleMatch = !filterByRole || item.owner === state.role || item.owner === 'ALL';
-        return catMatch && roleMatch;
-      });
-
-      const totalCount = filtered.length;
-      const doneCount = filtered.filter((i) => i.checked).length;
+      const filtered = state.shopping.filter((item) => (state.shopCat === 'ALL' || item.category === state.shopCat) && (!filterByRole || item.owner === state.role || item.owner === 'ALL'));
+      const totalCount = filtered.length, doneCount = filtered.filter((i) => i.checked).length;
       const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
-
       const progressText = document.getElementById('shoppingProgressText');
       const progressBar = document.getElementById('shoppingProgressBar');
       if (progressText) progressText.textContent = `已完成 ${doneCount} / ${totalCount} 項（${pct}%）`;
       if (progressBar) progressBar.style.width = `${pct}%`;
-
       const container = document.getElementById('shoppingListContainer');
       if (!container) return;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">
-            目前沒有符合篩選條件的購物項目
-          </div>
-        `;
-        return;
-      }
-
+      if (filtered.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前沒有符合篩選條件的購物項目</div>`; return; }
       const grouped = {};
-      filtered.forEach((item) => {
-        const key = item.category || '其他';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(item);
-      });
-
+      filtered.forEach((item) => { const key = item.category || '其他'; if (!grouped[key]) grouped[key] = []; grouped[key].push(item); });
       container.innerHTML = Object.entries(grouped).map(([category, items]) => `
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border space-y-3">
           <div class="flex items-center justify-between">
@@ -2397,122 +1371,59 @@
               const ownerLabel = item.owner === 'ALL' ? '大家一起買' : item.owner;
               const photos = Array.isArray(item.photos) ? item.photos : [];
               return `
-                <div class="p-3.5 rounded-xl border space-y-2.5 ${
-                  item.checked ? 'bg-morandi-sageSoft/40 border-morandi-sage/30' : 'bg-morandi-bg/50 border-morandi-border'
-                }">
+                <div class="p-3.5 rounded-xl border space-y-2.5 ${item.checked ? 'bg-morandi-sageSoft/40 border-morandi-sage/30' : 'bg-morandi-bg/50 border-morandi-border'}">
                   <div class="flex items-start justify-between gap-3">
                     <label class="flex items-start gap-3 cursor-pointer flex-1">
-                      <input
-                        type="checkbox"
-                        ${item.checked ? 'checked' : ''}
-                        onchange="toggleShoppingItem('${item.id}')"
-                        class="mt-1 rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage"
-                      />
+                      <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="mt-1 rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
                       <div>
-                        <div class="text-sm font-semibold ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">
-                          ${escapeHtml(item.name)}
-                        </div>
+                        <div class="text-sm font-semibold ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">${escapeHtml(item.name)}</div>
                         <div class="flex items-center gap-2 flex-wrap mt-1">
-                          <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-morandi-border text-morandi-muted">
-                            對象：${escapeHtml(ownerLabel)}
-                          </span>
+                          <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-morandi-border text-morandi-muted">對象：${escapeHtml(ownerLabel)}</span>
                           ${item.note ? `<span class="text-xs text-morandi-muted">${escapeHtml(item.note)}</span>` : ''}
                         </div>
                       </div>
                     </label>
-                    <button
-                      type="button"
-                      onclick="deleteShoppingItem('${item.id}')"
-                      class="text-xs px-2 py-1 rounded-lg text-morandi-muted hover:text-morandi-terracotta transition shrink-0"
-                    >
-                      刪除
-                    </button>
+                    <button type="button" onclick="deleteShoppingItem('${item.id}')" class="text-xs px-2 py-1 rounded-lg text-morandi-muted hover:text-morandi-terracotta transition shrink-0">刪除</button>
                   </div>
-
                   <div class="pl-7 flex flex-wrap items-center gap-2">
                     ${photos.map((src, pIdx) => `
                       <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
-                        <img
-                          src="${src}"
-                          alt="${escapeHtml(item.name)} 相片 ${pIdx + 1}"
-                          onclick="openLightbox('${src}')"
-                          class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
-                        />
-                        <button
-                          type="button"
-                          onclick="deletePhotoFromItem('${item.id}', ${pIdx})"
-                          aria-label="刪除此相片"
-                          class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-                        >
-                          ×
-                        </button>
+                        <img src="${src}" alt="${escapeHtml(item.name)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+                        <button type="button" onclick="deletePhotoFromItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
                       </div>
                     `).join('')}
-
                     <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-dashed border-morandi-border bg-white/80 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
                       <span>＋ 新增相片</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onchange="handleAddPhotosToExistingItem('${item.id}', event)"
-                        class="hidden"
-                      />
+                      <input type="file" accept="image/*" multiple onchange="handleAddPhotosToExistingItem('${item.id}', event)" class="hidden" />
                     </label>
                   </div>
-                </div>
-              `;
+                </div>`;
             }).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
-    /**
-     * 其他頁籤：新增、編輯、刪除、相片管理與渲染
-     */
     async function handleOtherFormPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在處理與壓縮相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
-        state.pendingOtherPhotos.push(...compressedList);
+        const uploadedList = await processAndUploadImages(files);
+        state.pendingOtherPhotos.push(...uploadedList);
         renderPendingOtherPhotos();
-        showToast(`已加入 ${compressedList.length} 張相片`);
-      } catch (err) {
-        console.error(err);
-        showToast('部分相片處理失敗，請重試');
-      } finally {
-        event.target.value = '';
-      }
+        showToast(`已加入 ${uploadedList.length} 張相片`);
+      } catch (err) { console.error(err); showToast('部分相片處理失敗，請重試'); } finally { event.target.value = ''; }
     }
 
-    function removePendingOtherPhoto(index) {
-      state.pendingOtherPhotos.splice(index, 1);
-      renderPendingOtherPhotos();
-    }
+    function removePendingOtherPhoto(index) { state.pendingOtherPhotos.splice(index, 1); renderPendingOtherPhotos(); }
 
     function renderPendingOtherPhotos() {
       const container = document.getElementById('otherPhotoPreview');
       if (!container) return;
       container.innerHTML = state.pendingOtherPhotos.map((src, idx) => `
         <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-morandi-bg">
-          <img
-            src="${src}"
-            alt="待上傳相片 ${idx + 1}"
-            onclick="openLightbox('${src}')"
-            class="w-full h-full object-cover cursor-pointer"
-          />
-          <button
-            type="button"
-            onclick="removePendingOtherPhoto(${idx})"
-            aria-label="刪除相片"
-            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-          >
-            ×
-          </button>
+          <img src="${src}" alt="待上傳相片 ${idx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" onclick="removePendingOtherPhoto(${idx})" aria-label="刪除相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
         </div>
       `).join('');
     }
@@ -2523,31 +1434,22 @@
       const title = document.getElementById('otherTitle').value.trim();
       const url = document.getElementById('otherUrl').value.trim();
       const note = document.getElementById('otherNote').value.trim();
-
-      if (!title) {
-        showToast('請輸入文字標題');
-        return;
-      }
-
+      if (!title) { showToast('請輸入文字標題'); return; }
+      let savedOtherItem = null;
       if (editId) {
-        state.others = state.others.map((item) =>
-          item.id === editId
-            ? { ...item, title, url, note, photos: [...state.pendingOtherPhotos] }
-            : item
-        );
+        state.others = state.others.map((item) => {
+          if (item.id !== editId) return item;
+          savedOtherItem = { ...item, title, url, note, photos: [...state.pendingOtherPhotos] };
+          return savedOtherItem;
+        });
         showToast('已更新其他項目');
       } else {
-        state.others.unshift({
-          id: 'other-' + Date.now(),
-          title,
-          url,
-          note,
-          photos: [...state.pendingOtherPhotos]
-        });
+        savedOtherItem = { id: 'other-' + Date.now(), title, url, note, photos: [...state.pendingOtherPhotos] };
+        state.others.unshift(savedOtherItem);
         showToast('已新增其他項目');
       }
-
       saveJson(STORAGE_KEYS.OTHERS, state.others);
+      if (savedOtherItem) gasUpsert('others', savedOtherItem);
       cancelEditOtherItem();
       renderOthers();
     }
@@ -2555,14 +1457,12 @@
     function startEditOtherItem(id) {
       const target = state.others.find((item) => item.id === id);
       if (!target) return;
-
       document.getElementById('otherEditId').value = target.id;
       document.getElementById('otherTitle').value = target.title || '';
       document.getElementById('otherUrl').value = target.url || '';
       document.getElementById('otherNote').value = target.note || '';
       state.pendingOtherPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
       renderPendingOtherPhotos();
-
       document.getElementById('otherFormTitle').textContent = '✏️ 編輯其他資訊';
       document.getElementById('otherSubmitBtn').textContent = '儲存修改';
       document.getElementById('cancelOtherEditBtn').classList.remove('hidden');
@@ -2576,7 +1476,6 @@
       document.getElementById('otherNote').value = '';
       state.pendingOtherPhotos = [];
       renderPendingOtherPhotos();
-
       document.getElementById('otherFormTitle').textContent = '➕ 新增其他資訊 / 連結';
       document.getElementById('otherSubmitBtn').textContent = '加入其他清單';
       document.getElementById('cancelOtherEditBtn').classList.add('hidden');
@@ -2585,9 +1484,8 @@
     function deleteOtherItem(id) {
       state.others = state.others.filter((item) => item.id !== id);
       saveJson(STORAGE_KEYS.OTHERS, state.others);
-      if (document.getElementById('otherEditId').value === id) {
-        cancelEditOtherItem();
-      }
+      gasDelete('others', id);
+      if (document.getElementById('otherEditId').value === id) cancelEditOtherItem();
       renderOthers();
       showToast('已刪除該筆資料');
     }
@@ -2595,34 +1493,34 @@
     async function handleAddPhotosToExistingOtherItem(itemId, event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       showToast('正在壓縮並儲存相片...');
       try {
-        const compressedList = await Promise.all(files.map((f) => compressImageFile(f)));
+        const uploadedList = await processAndUploadImages(files);
+        let updatedOther = null;
         state.others = state.others.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          return { ...item, photos: [...existing, ...compressedList] };
+          updatedOther = { ...item, photos: [...existing, ...uploadedList] };
+          return updatedOther;
         });
         saveJson(STORAGE_KEYS.OTHERS, state.others);
+        if (updatedOther) gasUpsert('others', updatedOther);
         renderOthers();
-        showToast(`已新增 ${compressedList.length} 張相片`);
-      } catch (err) {
-        console.error(err);
-        showToast('相片儲存失敗');
-      } finally {
-        event.target.value = '';
-      }
+        showToast(`已新增 ${uploadedList.length} 張相片`);
+      } catch (err) { console.error(err); showToast('相片儲存失敗'); } finally { event.target.value = ''; }
     }
 
     function deletePhotoFromOtherItem(itemId, photoIndex) {
+      let updatedOther = null;
       state.others = state.others.map((item) => {
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        return { ...item, photos };
+        updatedOther = { ...item, photos };
+        return updatedOther;
       });
       saveJson(STORAGE_KEYS.OTHERS, state.others);
+      if (updatedOther) gasUpsert('others', updatedOther);
       renderOthers();
       showToast('已刪除該張相片');
     }
@@ -2632,16 +1530,7 @@
       const countEl = document.getElementById('otherCountText');
       if (countEl) countEl.textContent = `共 ${state.others.length} 筆`;
       if (!container) return;
-
-      if (state.others.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">
-            目前尚未新增任何其他資訊，可使用上方表單建立！
-          </div>
-        `;
-        return;
-      }
-
+      if (state.others.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前尚未新增任何其他資訊，可使用上方表單建立！</div>`; return; }
       container.innerHTML = state.others.map((item) => {
         const photos = Array.isArray(item.photos) ? item.photos : [];
         return `
@@ -2649,132 +1538,55 @@
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
               <div class="space-y-1.5 min-w-0 flex-1">
                 <h4 class="text-base font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h4>
-                ${item.url ? `
-                  <a
-                    href="${escapeHtml(item.url)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition break-all"
-                  >
-                    <span>🔗</span>
-                    <span>開啟連結</span>
-                  </a>
-                ` : ''}
+                ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition break-all"><span>🔗</span><span>開啟連結</span></a>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onclick="startEditOtherItem('${item.id}')"
-                  class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition"
-                >
-                  ✏️ 編輯
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteOtherItem('${item.id}')"
-                  class="text-xs font-semibold px-3 py-1.5 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition"
-                >
-                  刪除
-                </button>
+                <button type="button" onclick="startEditOtherItem('${item.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition">✏️ 編輯</button>
+                <button type="button" onclick="deleteOtherItem('${item.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除</button>
               </div>
             </div>
-
-            ${item.note ? `
-              <div class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.note)}</div>
-            ` : ''}
-
+            ${item.note ? `<div class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.note)}</div>` : ''}
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${photos.map((src, pIdx) => `
                 <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
-                  <img
-                    src="${src}"
-                    alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}"
-                    onclick="openLightbox('${src}')"
-                    class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
-                  />
-                  <button
-                    type="button"
-                    onclick="deletePhotoFromOtherItem('${item.id}', ${pIdx})"
-                    aria-label="刪除此相片"
-                    class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition"
-                  >
-                    ×
-                  </button>
+                  <img src="${src}" alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+                  <button type="button" onclick="deletePhotoFromOtherItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
                 </div>
               `).join('')}
-
               <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-dashed border-morandi-border bg-white/80 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
                 <span>＋ 新增相片</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onchange="handleAddPhotosToExistingOtherItem('${item.id}', event)"
-                  class="hidden"
-                />
+                <input type="file" accept="image/*" multiple onchange="handleAddPhotosToExistingOtherItem('${item.id}', event)" class="hidden" />
               </label>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
     }
 
-    /**
-     * 一鍵重置所有資料為預設狀態
-     */
     function resetAllData() {
       state.expenses = JSON.parse(JSON.stringify(DEFAULT_EXPENSES));
       state.shopping = JSON.parse(JSON.stringify(DEFAULT_SHOPPING));
       state.food = JSON.parse(JSON.stringify(DEFAULT_FOOD));
       state.others = JSON.parse(JSON.stringify(DEFAULT_OTHERS));
-      state.collapsedDays = [];
-      state.dateFilter = 'ALL';
-      state.shopCat = 'ALL';
-      state.pendingNewPhotos = [];
-      state.pendingFoodPhotos = [];
-      state.pendingOtherPhotos = [];
-
+      state.collapsedDays = []; state.dateFilter = 'ALL'; state.shopCat = 'ALL';
+      state.pendingNewPhotos = []; state.pendingFoodPhotos = []; state.pendingOtherPhotos = [];
       saveJson(STORAGE_KEYS.EXPENSES, state.expenses);
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
       saveJson(STORAGE_KEYS.FOOD, state.food);
       saveJson(STORAGE_KEYS.OTHERS, state.others);
       saveJson(STORAGE_KEYS.COLLAPSED_DAYS, state.collapsedDays);
       localStorage.setItem(STORAGE_KEYS.DATE_FILTER, state.dateFilter);
-
-      renderPendingNewPhotos();
-      cancelEditFoodItem();
-      cancelEditOtherItem();
-      renderDateFilterBar();
-      renderItinerary();
-      renderFood();
-      renderExpenses();
-      renderShoppingCategoryBar();
-      renderShopping();
-      renderOthers();
+      renderPendingNewPhotos(); cancelEditFoodItem(); cancelEditOtherItem();
+      renderDateFilterBar(); renderItinerary(); renderFood(); renderExpenses();
+      renderShoppingCategoryBar(); renderShopping(); renderOthers();
       showToast('已重置所有預設資料');
     }
 
-    /**
-     * 初始化所有畫面與事件狀態
-     */
     function initApp() {
-      if (localStorage.getItem(STORAGE_KEYS.BANNER_DISMISSED) === '1') {
-        const banner = document.getElementById('privacyBanner');
-        if (banner) banner.classList.add('hidden');
-      }
-
-      renderRoleSwitcher();
-      renderRolePerspective();
-      updateRoleNameSpans();
-      renderDateFilterBar();
-      renderItinerary();
-      renderFood();
-      renderSplitCheckboxes();
-      renderExpenses();
-      renderShoppingCategoryBar();
-      renderShopping();
-      renderOthers();
-      switchTab(state.tab);
+      renderRoleSwitcher(); renderRolePerspective(); updateRoleNameSpans();
+      renderDateFilterBar(); renderItinerary(); renderFood();
+      renderSplitCheckboxes(); renderExpenses(); renderShoppingCategoryBar();
+      renderShopping(); renderOthers(); switchTab(state.tab);
+      syncFromCloud(false);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);

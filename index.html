@@ -58,352 +58,413 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- 頂部主導覽與角色切換區 -->
-  <header class="sticky top-0 z-30 bg-morandi-bg/95 backdrop-blur border-b border-morandi-border">
-    <div class="max-w-5xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
-      <!-- 標題、住宿與角色切換列 -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-morandi-ink">
-              2026沖繩旅遊手冊與分帳規劃
-            </h1>
-            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-morandi-sageSoft text-morandi-sage">
-              12/20(日) – 12/24(四)
-            </span>
-          </div>
-          <p class="text-xs text-morandi-muted mt-0.5">
-            🏨 全程住宿：琉球 Orion 那霸國際通酒店（12/20 – 12/24）
-          </p>
+  <!-- 登入畫面遮罩 -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 bg-morandi-bg flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 border border-morandi-border shadow-lg space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-morandi-sageSoft text-2xl mb-1">
+          🌺
         </div>
+        <h1 class="text-xl font-bold text-morandi-ink">2026沖繩旅遊手冊</h1>
+        <p class="text-xs text-morandi-muted">請選擇成員名稱並輸入密碼登入</p>
+      </div>
 
-        <!-- 同步按鈕與角色切換器（桌機按鈕與手機下拉選單同步） -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button
-            id="syncCloudBtn"
-            type="button"
-            onclick="syncFromCloud(true)"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue border border-morandi-slateBlue/25 text-xs font-semibold hover:bg-morandi-slateBlue hover:text-white transition"
-          >
-            <span id="syncCloudIcon">🔄</span>
-            <span id="syncCloudText">同步雲端資料</span>
-          </button>
-          <span class="text-xs font-medium text-morandi-muted hidden md:inline">檢視角色：</span>
-          <div id="roleButtonGroup" class="hidden sm:flex items-center bg-white p-1 rounded-xl border border-morandi-border shadow-2xs" role="group" aria-label="切換旅伴角色">
-            <!-- 由 JS 動態渲染 -->
-          </div>
-          <label for="mobileRoleSelect" class="sr-only">選擇旅伴角色</label>
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="loginAccount" class="block text-xs font-semibold text-morandi-muted mb-1.5">帳號（選擇自己的名稱）</label>
           <select
-            id="mobileRoleSelect"
-            onchange="selectRole(this.value)"
-            class="sm:hidden w-full bg-white border border-morandi-border rounded-xl px-3 py-2 text-sm font-semibold text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"
+            id="loginAccount"
+            required
+            class="w-full rounded-xl border border-morandi-border bg-white px-3.5 py-2.5 text-sm font-semibold text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"
           >
-            <!-- 由 JS 動態渲染 -->
+            <option value="TOM">TOM</option>
+            <option value="PISSA">PISSA</option>
+            <option value="LUUU">LUUU</option>
+            <option value="DANNY">DANNY</option>
           </select>
         </div>
-      </div>
 
-      <!-- 目前檢視角色提示條 -->
-      <div id="rolePerspectiveBar" class="rounded-xl px-3.5 py-2 bg-white border border-morandi-border flex items-center justify-between gap-2 text-xs sm:text-sm">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-morandi-muted mb-1.5">密碼</label>
+          <input
+            id="loginPassword"
+            type="password"
+            inputmode="numeric"
+            placeholder="請輸入密碼"
+            required
+            class="w-full rounded-xl border border-morandi-border px-3.5 py-2.5 text-sm text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"
+          />
+          <p id="loginError" class="hidden text-xs font-medium text-morandi-terracotta mt-1.5">密碼錯誤，請重新輸入</p>
+        </div>
 
-      <!-- 五大頁籤導覽 -->
-      <nav class="grid grid-cols-5 gap-1 sm:gap-1.5 bg-white p-1 rounded-2xl border border-morandi-border" aria-label="主要功能頁籤">
-        <button id="tab-itinerary" type="button" onclick="switchTab('itinerary')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-          <span>🗓️</span><span class="truncate">行程表</span>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-morandi-sage text-white font-semibold text-sm hover:opacity-95 active:scale-[0.99] transition shadow-2xs"
+        >
+          登入旅遊手冊
         </button>
-        <button id="tab-food" type="button" onclick="switchTab('food')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-          <span>🍱</span><span class="truncate">美食專區</span>
-        </button>
-        <button id="tab-expenses" type="button" onclick="switchTab('expenses')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-          <span>💰</span><span class="truncate">記帳</span>
-        </button>
-        <button id="tab-shopping" type="button" onclick="switchTab('shopping')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-          <span>🛍️</span><span class="truncate">購物清單</span>
-        </button>
-        <button id="tab-others" type="button" onclick="switchTab('others')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-          <span>📎</span><span class="truncate">其他</span>
-        </button>
-      </nav>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <!-- 主內容區塊 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
-    <!-- ==================== 頁籤 1：行程表 ==================== -->
-    <section id="panel-itinerary" class="space-y-4">
-      <div class="bg-white rounded-2xl p-3.5 border border-morandi-border space-y-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="text-xs font-semibold text-morandi-muted">日期篩選與卡片收合控制</div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="toggleAllDays(true)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-sageSoft text-morandi-sage hover:opacity-90 transition">全部展開</button>
-            <button type="button" onclick="toggleAllDays(false)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-bg text-morandi-muted hover:text-morandi-ink transition">全部收合</button>
-          </div>
-        </div>
-        <div id="dateFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-      <div id="itineraryList" class="space-y-4"></div>
-    </section>
-
-    <!-- ==================== 頁籤 2：美食專區 ==================== -->
-    <section id="panel-food" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <h2 id="foodFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增美食項目</h2>
-          <button id="cancelFoodEditBtn" type="button" onclick="cancelEditFoodItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
-        </div>
-        <form id="foodForm" onsubmit="handleSaveFoodItem(event)" class="space-y-3.5">
-          <input id="foodEditId" type="hidden" value="" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="foodTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（店名 / 美食名稱） <span class="text-morandi-terracotta">*</span></label>
-              <input id="foodTitle" type="text" placeholder="例如：琉球の牛 國際通店 / 阿古豬涮涮鍋" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-            </div>
-            <div>
-              <label for="foodUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填，未填可自動產生 Google 地圖連結）</label>
-              <input id="foodUrl" type="url" placeholder="https://maps.google.com/?q=... 或官網/食記連結" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-            </div>
-          </div>
+  <!-- 主應用程式內容（登入後顯示） -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- 頂部主導覽與角色切換區 -->
+    <header class="sticky top-0 z-30 bg-morandi-bg/95 backdrop-blur border-b border-morandi-border">
+      <div class="max-w-5xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+        <!-- 標題、住宿與角色切換列 -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <label for="foodNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（地理位置、特色口味、適合時段）</label>
-            <textarea id="foodNote" rows="3" placeholder="例如：📍 牧志市場周邊｜特色：厚切午餐肉＋蛋＋海苔｜適合時段：早餐 / 早午餐" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-morandi-ink">
+                2026沖繩旅遊手冊與分帳規劃
+              </h1>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-morandi-sageSoft text-morandi-sage">
+                12/20(日) – 12/24(四)
+              </span>
+            </div>
+            <p class="text-xs text-morandi-muted mt-0.5">
+              🏨 全程住宿：琉球 Orion 那霸國際通酒店（12/20 – 12/24）
+            </p>
           </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
-                <span>📷 上傳美食相片（可多選）</span>
-                <input id="foodPhotosInput" type="file" accept="image/*" multiple onchange="handleFoodFormPhotos(event)" class="hidden" />
+
+          <!-- 同步按鈕、登出與角色切換器（桌機按鈕與手機下拉選單同步） -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              id="syncCloudBtn"
+              type="button"
+              onclick="syncFromCloud(true)"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue border border-morandi-slateBlue/25 text-xs font-semibold hover:bg-morandi-slateBlue hover:text-white transition"
+            >
+              <span id="syncCloudIcon">🔄</span>
+              <span id="syncCloudText">同步雲端資料</span>
+            </button>
+            <button
+              type="button"
+              onclick="handleLogout()"
+              class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-morandi-muted border border-morandi-border text-xs font-semibold hover:text-morandi-terracotta hover:border-morandi-terracotta/40 transition"
+            >
+              <span>🚪</span>
+              <span>登出</span>
+            </button>
+            <span class="text-xs font-medium text-morandi-muted hidden md:inline">檢視角色：</span>
+            <div id="roleButtonGroup" class="hidden sm:flex items-center bg-white p-1 rounded-xl border border-morandi-border shadow-2xs" role="group" aria-label="切換旅伴角色">
+              <!-- 由 JS 動態渲染 -->
+            </div>
+            <label for="mobileRoleSelect" class="sr-only">選擇旅伴角色</label>
+            <select
+              id="mobileRoleSelect"
+              onchange="selectRole(this.value)"
+              class="sm:hidden w-full bg-white border border-morandi-border rounded-xl px-3 py-2 text-sm font-semibold text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"
+            >
+              <!-- 由 JS 動態渲染 -->
+            </select>
+          </div>
+        </div>
+
+        <!-- 五大頁籤導覽 -->
+        <nav class="grid grid-cols-5 gap-1 sm:gap-1.5 bg-white p-1 rounded-2xl border border-morandi-border" aria-label="主要功能頁籤">
+          <button id="tab-itinerary" type="button" onclick="switchTab('itinerary')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+            <span>🗓️</span><span class="truncate">行程表</span>
+          </button>
+          <button id="tab-food" type="button" onclick="switchTab('food')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+            <span>🍱</span><span class="truncate">美食專區</span>
+          </button>
+          <button id="tab-expenses" type="button" onclick="switchTab('expenses')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+            <span>💰</span><span class="truncate">記帳</span>
+          </button>
+          <button id="tab-shopping" type="button" onclick="switchTab('shopping')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+            <span>🛍️</span><span class="truncate">購物清單</span>
+          </button>
+          <button id="tab-others" type="button" onclick="switchTab('others')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
+            <span>📎</span><span class="truncate">其他</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 主內容區塊 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+      <!-- ==================== 頁籤 1：行程表 ==================== -->
+      <section id="panel-itinerary" class="space-y-4">
+        <div class="bg-white rounded-2xl p-3.5 border border-morandi-border space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs font-semibold text-morandi-muted">日期篩選與卡片收合控制</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleAllDays(true)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-sageSoft text-morandi-sage hover:opacity-90 transition">全部展開</button>
+              <button type="button" onclick="toggleAllDays(false)" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-morandi-bg text-morandi-muted hover:text-morandi-ink transition">全部收合</button>
+            </div>
+          </div>
+          <div id="dateFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+        <div id="itineraryList" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== 頁籤 2：美食專區 ==================== -->
+      <section id="panel-food" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 id="foodFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增美食項目</h2>
+            <button id="cancelFoodEditBtn" type="button" onclick="cancelEditFoodItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
+          </div>
+          <form id="foodForm" onsubmit="handleSaveFoodItem(event)" class="space-y-3.5">
+            <input id="foodEditId" type="hidden" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="foodTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（店名 / 美食名稱） <span class="text-morandi-terracotta">*</span></label>
+                <input id="foodTitle" type="text" placeholder="例如：琉球の牛 國際通店 / 阿古豬涮涮鍋" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              </div>
+              <div>
+                <label for="foodUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填，未填可自動產生 Google 地圖連結）</label>
+                <input id="foodUrl" type="url" placeholder="https://maps.google.com/?q=... 或官網/食記連結" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              </div>
+            </div>
+            <div>
+              <label for="foodNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（地理位置、特色口味、適合時段）</label>
+              <textarea id="foodNote" rows="3" placeholder="例如：📍 牧志市場周邊｜特色：厚切午餐肉＋蛋＋海苔｜適合時段：早餐 / 早午餐" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
+                  <span>📷 上傳美食相片（可多選）</span>
+                  <input id="foodPhotosInput" type="file" accept="image/*" multiple onchange="handleFoodFormPhotos(event)" class="hidden" />
+                </label>
+                <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
+              </div>
+              <div id="foodPhotoPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex justify-end">
+              <button id="foodSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入美食清單</button>
+            </div>
+          </form>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🍱 沖繩美食口袋名單</h3>
+            <span id="foodCountText" class="text-xs text-morandi-muted">共 0 筆</span>
+          </div>
+          <div id="foodListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 頁籤 3：記帳 ==================== -->
+      <section id="panel-expenses" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-morandi-border">
+            <div class="text-xs text-morandi-muted">目前登記總支出</div>
+            <div id="totalExpenseAmount" class="text-xl sm:text-2xl font-bold text-morandi-ink mt-1">$0</div>
+            <div id="expenseCountText" class="text-xs text-morandi-muted mt-1">共 0 筆紀錄</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-morandi-border">
+            <div class="text-xs text-morandi-muted">目前視角（<span class="current-role-name"></span>）已付</div>
+            <div id="currentRolePaidAmount" class="text-xl sm:text-2xl font-bold text-morandi-sage mt-1">$0</div>
+            <div id="currentRoleShareAmount" class="text-xs text-morandi-muted mt-1">應分攤：$0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-morandi-border">
+            <div class="text-xs text-morandi-muted">目前視角淨額（＋應收 / －應付）</div>
+            <div id="currentRoleNetAmount" class="text-xl sm:text-2xl font-bold text-morandi-ink mt-1">$0</div>
+            <div id="currentRoleNetHint" class="text-xs text-morandi-muted mt-1">自動結算中</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <h2 class="text-base sm:text-lg font-bold text-morandi-ink">⚖️ 最後誰欠誰（最小轉帳結算）</h2>
+            <button type="button" onclick="resetAllData()" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">↺ 一鍵重置預設資料</button>
+          </div>
+          <div id="settlementList" class="space-y-2.5 mb-4"></div>
+          <div class="border-t border-morandi-border pt-3">
+            <div class="text-xs font-semibold text-morandi-muted mb-2">四人個別收支明細</div>
+            <div id="memberBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <h2 class="text-base sm:text-lg font-bold text-morandi-ink mb-3">➕ 新增支出項目</h2>
+          <form id="expenseForm" onsubmit="handleAddExpense(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="expDate" class="block text-xs font-medium text-morandi-muted mb-1">日期</label>
+                <input id="expDate" type="text" value="12/20" placeholder="例如：12/20" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="expTitle" class="block text-xs font-medium text-morandi-muted mb-1">項目名稱</label>
+                <input id="expTitle" type="text" placeholder="例如：琉球の牛燒肉晚餐 / 國際通伴手禮" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="expAmount" class="block text-xs font-medium text-morandi-muted mb-1">金額（TWD / 折合台幣）</label>
+                <input id="expAmount" type="number" min="1" step="1" placeholder="輸入金額，例如 2400" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              </div>
+              <div>
+                <label for="expPayer" class="block text-xs font-medium text-morandi-muted mb-1">先付款人</label>
+                <select id="expPayer" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                  <option value="TOM">TOM</option>
+                  <option value="PISSA">PISSA</option>
+                  <option value="LUUU">LUUU</option>
+                  <option value="DANNY">DANNY</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium text-morandi-muted">分攤對象（平均分攤）</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setAllSplitters(true)" class="text-xs text-morandi-sage font-medium hover:underline">全選4人</button>
+                  <button type="button" onclick="setSplitToCurrentRole()" class="text-xs text-morandi-slateBlue font-medium hover:underline">僅目前視角</button>
+                </div>
+              </div>
+              <div id="splitCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+            <div>
+              <label for="expNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
+              <input id="expNote" type="text" placeholder="例如：含稅、刷卡或代墊說明" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-morandi-sage text-white font-semibold text-sm hover:opacity-95 transition shadow-2xs">儲存支出紀錄</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🧾 支出明細紀錄</h2>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-morandi-muted cursor-pointer">
+                <input id="filterRelatedOnly" type="checkbox" onchange="renderExpenses()" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
+                <span>只看與 <strong class="current-role-name"></strong> 相關</span>
               </label>
-              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
-            </div>
-            <div id="foodPhotoPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="flex justify-end">
-            <button id="foodSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入美食清單</button>
-          </div>
-        </form>
-      </div>
-      <div class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🍱 沖繩美食口袋名單（含豬肉蛋飯糰）</h3>
-          <span id="foodCountText" class="text-xs text-morandi-muted">共 0 筆</span>
-        </div>
-        <div id="foodListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 頁籤 3：記帳 ==================== -->
-    <section id="panel-expenses" class="hidden space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-morandi-border">
-          <div class="text-xs text-morandi-muted">目前登記總支出</div>
-          <div id="totalExpenseAmount" class="text-xl sm:text-2xl font-bold text-morandi-ink mt-1">$0</div>
-          <div id="expenseCountText" class="text-xs text-morandi-muted mt-1">共 0 筆紀錄</div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-morandi-border">
-          <div class="text-xs text-morandi-muted">目前視角（<span class="current-role-name"></span>）已付</div>
-          <div id="currentRolePaidAmount" class="text-xl sm:text-2xl font-bold text-morandi-sage mt-1">$0</div>
-          <div id="currentRoleShareAmount" class="text-xs text-morandi-muted mt-1">應分攤：$0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-morandi-border">
-          <div class="text-xs text-morandi-muted">目前視角淨額（＋應收 / －應付）</div>
-          <div id="currentRoleNetAmount" class="text-xl sm:text-2xl font-bold text-morandi-ink mt-1">$0</div>
-          <div id="currentRoleNetHint" class="text-xs text-morandi-muted mt-1">自動結算中</div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-          <h2 class="text-base sm:text-lg font-bold text-morandi-ink">⚖️ 最後誰欠誰（最小轉帳結算）</h2>
-          <button type="button" onclick="resetAllData()" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">↺ 一鍵重置預設資料</button>
-        </div>
-        <div id="settlementList" class="space-y-2.5 mb-4"></div>
-        <div class="border-t border-morandi-border pt-3">
-          <div class="text-xs font-semibold text-morandi-muted mb-2">四人個別收支明細</div>
-          <div id="memberBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <h2 class="text-base sm:text-lg font-bold text-morandi-ink mb-3">➕ 新增支出項目</h2>
-        <form id="expenseForm" onsubmit="handleAddExpense(event)" class="space-y-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="expDate" class="block text-xs font-medium text-morandi-muted mb-1">日期</label>
-              <input id="expDate" type="text" value="12/20" placeholder="例如：12/20" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="expTitle" class="block text-xs font-medium text-morandi-muted mb-1">項目名稱</label>
-              <input id="expTitle" type="text" placeholder="例如：琉球の牛燒肉晚餐 / 國際通伴手禮" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="expenseList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 頁籤 4：購物清單 ==================== -->
+      <section id="panel-shopping" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <label for="expAmount" class="block text-xs font-medium text-morandi-muted mb-1">金額（TWD / 折合台幣）</label>
-              <input id="expAmount" type="number" min="1" step="1" placeholder="輸入金額，例如 2400" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🛍️ 沖繩購物清單</h2>
+              <p id="shoppingProgressText" class="text-xs text-morandi-muted mt-0.5">已完成 0 / 0 項</p>
             </div>
-            <div>
-              <label for="expPayer" class="block text-xs font-medium text-morandi-muted mb-1">先付款人</label>
-              <select id="expPayer" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-morandi-muted cursor-pointer">
+                <input id="filterShoppingByRole" type="checkbox" onchange="renderShopping()" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
+                <span>只看 <strong class="current-role-name"></strong> 的項目</span>
+              </label>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-morandi-bg rounded-full overflow-hidden">
+            <div id="shoppingProgressBar" class="h-full bg-morandi-sage transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="shoppingCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <h3 class="text-sm sm:text-base font-bold text-morandi-ink mb-3">➕ 新增購物清單項目</h3>
+          <form id="shoppingForm" onsubmit="handleAddShoppingItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label for="shopCategory" class="block text-xs font-medium text-morandi-muted mb-1">地點 / 分類</label>
+              <select id="shopCategory" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                <option value="PARCO CITY">PARCO CITY</option>
+                <option value="AEON">AEON</option>
+                <option value="iias沖繩豐崎">iias沖繩豐崎</option>
+                <option value="Ashibinaa Outlet">Ashibinaa Outlet</option>
+                <option value="伴手禮/零食">伴手禮/零食</option>
+                <option value="藥妝/保養">藥妝/保養</option>
+                <option value="公仔/扭蛋">公仔/扭蛋</option>
+                <option value="寵物用品">寵物用品</option>
+                <option value="童裝/母嬰">童裝/母嬰</option>
+              </select>
+            </div>
+            <div class="sm:col-span-5">
+              <label for="shopItemName" class="block text-xs font-medium text-morandi-muted mb-1">商品名稱</label>
+              <input id="shopItemName" type="text" placeholder="例如：黑糖餅乾 / 柴犬扭蛋 / 感冒藥" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="shopOwner" class="block text-xs font-medium text-morandi-muted mb-1">負責/許願人</label>
+              <select id="shopOwner" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                <option value="ALL">大家一起買</option>
                 <option value="TOM">TOM</option>
                 <option value="PISSA">PISSA</option>
                 <option value="LUUU">LUUU</option>
                 <option value="DANNY">DANNY</option>
               </select>
             </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-medium text-morandi-muted">分攤對象（平均分攤）</span>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="setAllSplitters(true)" class="text-xs text-morandi-sage font-medium hover:underline">全選4人</button>
-                <button type="button" onclick="setSplitToCurrentRole()" class="text-xs text-morandi-slateBlue font-medium hover:underline">僅目前視角</button>
+            <div class="sm:col-span-12">
+              <label for="shopNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
+              <input id="shopNote" type="text" placeholder="例如：看尺寸、免稅櫃檯、限量款" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+            </div>
+            <div class="sm:col-span-12 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
+                  <span>📷 上傳參考相片 / 拍照（可多選）</span>
+                  <input id="newShopPhotos" type="file" accept="image/*" multiple onchange="handleNewItemPhotos(event)" class="hidden" />
+                </label>
+                <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
               </div>
+              <div id="newShopPhotoPreview" class="flex flex-wrap gap-2"></div>
             </div>
-            <div id="splitCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-          </div>
-          <div>
-            <label for="expNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <input id="expNote" type="text" placeholder="例如：含稅、刷卡或代墊說明" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-          </div>
-          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-morandi-sage text-white font-semibold text-sm hover:opacity-95 transition shadow-2xs">儲存支出紀錄</button>
-        </form>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-          <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🧾 支出明細紀錄</h2>
-          <div class="flex items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 text-xs text-morandi-muted cursor-pointer">
-              <input id="filterRelatedOnly" type="checkbox" onchange="renderExpenses()" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
-              <span>只看與 <strong class="current-role-name"></strong> 相關</span>
-            </label>
-          </div>
-        </div>
-        <div id="expenseList" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 頁籤 4：購物清單 ==================== -->
-    <section id="panel-shopping" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🛍️ 沖繩購物清單</h2>
-            <p id="shoppingProgressText" class="text-xs text-morandi-muted mt-0.5">已完成 0 / 0 項</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 text-xs text-morandi-muted cursor-pointer">
-              <input id="filterShoppingByRole" type="checkbox" onchange="renderShopping()" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
-              <span>只看 <strong class="current-role-name"></strong> 的項目</span>
-            </label>
-          </div>
-        </div>
-        <div class="w-full h-2.5 bg-morandi-bg rounded-full overflow-hidden">
-          <div id="shoppingProgressBar" class="h-full bg-morandi-sage transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div id="shoppingCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <h3 class="text-sm sm:text-base font-bold text-morandi-ink mb-3">➕ 新增購物清單項目</h3>
-        <form id="shoppingForm" onsubmit="handleAddShoppingItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-4">
-            <label for="shopCategory" class="block text-xs font-medium text-morandi-muted mb-1">地點 / 分類</label>
-            <select id="shopCategory" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
-              <option value="PARCO CITY">PARCO CITY</option>
-              <option value="AEON">AEON</option>
-              <option value="iias沖繩豐崎">iias沖繩豐崎</option>
-              <option value="Ashibinaa Outlet">Ashibinaa Outlet</option>
-              <option value="伴手禮/零食">伴手禮/零食</option>
-              <option value="藥妝/保養">藥妝/保養</option>
-              <option value="公仔/扭蛋">公仔/扭蛋</option>
-              <option value="寵物用品">寵物用品</option>
-              <option value="童裝/母嬰">童裝/母嬰</option>
-            </select>
-          </div>
-          <div class="sm:col-span-5">
-            <label for="shopItemName" class="block text-xs font-medium text-morandi-muted mb-1">商品名稱</label>
-            <input id="shopItemName" type="text" placeholder="例如：黑糖餅乾 / 柴犬扭蛋 / 感冒藥" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-          </div>
-          <div class="sm:col-span-3">
-            <label for="shopOwner" class="block text-xs font-medium text-morandi-muted mb-1">負責/許願人</label>
-            <select id="shopOwner" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
-              <option value="ALL">大家一起買</option>
-              <option value="TOM">TOM</option>
-              <option value="PISSA">PISSA</option>
-              <option value="LUUU">LUUU</option>
-              <option value="DANNY">DANNY</option>
-            </select>
-          </div>
-          <div class="sm:col-span-12">
-            <label for="shopNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <input id="shopNote" type="text" placeholder="例如：看尺寸、免稅櫃檯、限量款" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-          </div>
-          <div class="sm:col-span-12 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
-                <span>📷 上傳參考相片 / 拍照（可多選）</span>
-                <input id="newShopPhotos" type="file" accept="image/*" multiple onchange="handleNewItemPhotos(event)" class="hidden" />
-              </label>
-              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
+            <div class="sm:col-span-12 flex justify-end">
+              <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入清單</button>
             </div>
-            <div id="newShopPhotoPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="sm:col-span-12 flex justify-end">
-            <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入清單</button>
-          </div>
-        </form>
-      </div>
-      <div id="shoppingListContainer" class="space-y-4"></div>
-    </section>
+          </form>
+        </div>
+        <div id="shoppingListContainer" class="space-y-4"></div>
+      </section>
 
-    <!-- ==================== 頁籤 5：其他 ==================== -->
-    <section id="panel-others" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <h2 id="otherFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增其他資訊 / 連結</h2>
-          <button id="cancelOtherEditBtn" type="button" onclick="cancelEditOtherItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
-        </div>
-        <form id="otherForm" onsubmit="handleSaveOtherItem(event)" class="space-y-3.5">
-          <input id="otherEditId" type="hidden" value="" />
-          <div>
-            <label for="otherTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（標題 / 名稱） <span class="text-morandi-terracotta">*</span></label>
-            <input id="otherTitle" type="text" placeholder="例如：富邦旅平險投保查詢、租車預約確認單" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+      <!-- ==================== 頁籤 5：其他 ==================== -->
+      <section id="panel-others" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 id="otherFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增其他資訊 / 連結</h2>
+            <button id="cancelOtherEditBtn" type="button" onclick="cancelEditOtherItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
           </div>
-          <div>
-            <label for="otherUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填）</label>
-            <input id="otherUrl" type="url" placeholder="https://..." class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-          </div>
-          <div>
-            <label for="otherNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
-            <textarea id="otherNote" rows="3" placeholder="可填寫保單號碼、預約代碼或提醒事項" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
-          </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
-                <span>📷 上傳相片 / 截圖（可多選）</span>
-                <input id="otherPhotosInput" type="file" accept="image/*" multiple onchange="handleOtherFormPhotos(event)" class="hidden" />
-              </label>
-              <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
+          <form id="otherForm" onsubmit="handleSaveOtherItem(event)" class="space-y-3.5">
+            <input id="otherEditId" type="hidden" value="" />
+            <div>
+              <label for="otherTitle" class="block text-xs font-medium text-morandi-muted mb-1">文字（標題 / 名稱） <span class="text-morandi-terracotta">*</span></label>
+              <input id="otherTitle" type="text" placeholder="例如：富邦旅平險投保查詢、租車預約確認單" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
             </div>
-            <div id="otherPhotoPreview" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="flex justify-end gap-2">
-            <button id="otherSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-slateBlue text-white font-semibold text-sm hover:opacity-95 transition">加入其他清單</button>
-          </div>
-        </form>
-      </div>
-      <div class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm sm:text-base font-bold text-morandi-ink">📎 已儲存的資訊與文件</h3>
-          <span id="otherCountText" class="text-xs text-morandi-muted">共 0 筆</span>
+            <div>
+              <label for="otherUrl" class="block text-xs font-medium text-morandi-muted mb-1">網址（選填）</label>
+              <input id="otherUrl" type="url" placeholder="https://..." class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+            </div>
+            <div>
+              <label for="otherNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
+              <textarea id="otherNote" rows="3" placeholder="可填寫保單號碼、預約代碼或提醒事項" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage resize-y"></textarea>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-morandi-sage bg-morandi-sageSoft/40 text-xs sm:text-sm font-semibold text-morandi-sage cursor-pointer hover:bg-morandi-sageSoft/80 transition">
+                  <span>📷 上傳相片 / 截圖（可多選）</span>
+                  <input id="otherPhotosInput" type="file" accept="image/*" multiple onchange="handleOtherFormPhotos(event)" class="hidden" />
+                </label>
+                <span class="text-[11px] text-morandi-muted">自動壓縮為 JPEG（最大寬度 800px）並上傳雲端硬碟</span>
+              </div>
+              <div id="otherPhotoPreview" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="otherSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-slateBlue text-white font-semibold text-sm hover:opacity-95 transition">加入其他清單</button>
+            </div>
+          </form>
         </div>
-        <div id="otherListContainer" class="space-y-3.5"></div>
-      </div>
-    </section>
-  </main>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm sm:text-base font-bold text-morandi-ink">📎 已儲存的資訊與文件</h3>
+            <span id="otherCountText" class="text-xs text-morandi-muted">共 0 筆</span>
+          </div>
+          <div id="otherListContainer" class="space-y-3.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右下角浮動上下跳轉快捷按鈕 -->
+    <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速上下跳轉">
+      <button type="button" onclick="scrollToTop()" aria-label="回到最上方" title="回到最上方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▲</button>
+      <button type="button" onclick="scrollToBottom()" aria-label="跳到最下方" title="跳到最下方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▼</button>
+    </div>
+  </div>
 
   <!-- 相片大圖燈箱（Lightbox） -->
   <div id="photoLightbox" onclick="closeLightbox(event)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="相片預覽燈箱">
@@ -418,16 +479,12 @@
     <span id="toastText"></span>
   </div>
 
-  <!-- 右下角浮動上下跳轉快捷按鈕 -->
-  <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速上下跳轉">
-    <button type="button" onclick="scrollToTop()" aria-label="回到最上方" title="回到最上方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▲</button>
-    <button type="button" onclick="scrollToBottom()" aria-label="跳到最下方" title="跳到最下方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▼</button>
-  </div>
-
   <script>
     const MEMBERS = ['TOM', 'PISSA', 'LUUU', 'DANNY'];
+    const LOGIN_PASSWORD = '201216';
 
     const STORAGE_KEYS = {
+      AUTH: 'okinawa2026_auth_v1',
       ROLE: 'okinawa2026_role_v1',
       TAB: 'okinawa2026_tab_v1',
       DATE_FILTER: 'okinawa2026_dateFilter_v1',
@@ -538,13 +595,6 @@
       }
       return results;
     }
-
-    const ROLE_NOTES = {
-      TOM: '目前以 TOM 視角檢視：可快速查看與 TOM 相關的分帳紀錄、許願購物項目與每日行程。',
-      PISSA: '目前以 PISSA 視角檢視：可快速查看與 PISSA 相關的分帳紀錄、許願購物項目與每日行程。',
-      LUUU: '目前以 LUUU 視角檢視：可快速查看與 LUUU 相關的分帳紀錄、許願購物項目與每日行程。',
-      DANNY: '目前以 DANNY 視角檢視：可快速查看與 DANNY 相關的分帳紀錄、許願購物項目與每日行程。'
-    };
 
     const DAY_THEMES = [
       { bg: '#eef5f9', border: '#8ab4c9', badgeBg: '#dcecf4', badgeText: '#315c73', headerHover: 'rgba(220, 236, 244, 0.55)', line: '#8ab4c9' },
@@ -722,6 +772,56 @@
     function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
     function scrollToBottom() { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); }
 
+    /* ==================== 登入與登出控制 ==================== */
+    function isLoggedIn() {
+      const auth = localStorage.getItem(STORAGE_KEYS.AUTH);
+      return MEMBERS.includes(auth);
+    }
+
+    function showAppShell() {
+      const overlay = document.getElementById('loginOverlay');
+      const shell = document.getElementById('appShell');
+      if (overlay) overlay.classList.add('hidden');
+      if (shell) shell.classList.remove('hidden');
+    }
+
+    function showLoginOverlay() {
+      const overlay = document.getElementById('loginOverlay');
+      const shell = document.getElementById('appShell');
+      const pwd = document.getElementById('loginPassword');
+      const err = document.getElementById('loginError');
+      if (overlay) overlay.classList.remove('hidden');
+      if (shell) shell.classList.add('hidden');
+      if (pwd) pwd.value = '';
+      if (err) err.classList.add('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const account = document.getElementById('loginAccount').value;
+      const password = document.getElementById('loginPassword').value.trim();
+      const errEl = document.getElementById('loginError');
+      if (!MEMBERS.includes(account)) return;
+      if (password !== LOGIN_PASSWORD) {
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      localStorage.setItem(STORAGE_KEYS.AUTH, account);
+      state.role = account;
+      localStorage.setItem(STORAGE_KEYS.ROLE, account);
+      showAppShell();
+      bootApp();
+      showToast(`歡迎回來，${account}！`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.AUTH);
+      const select = document.getElementById('loginAccount');
+      if (select && MEMBERS.includes(state.role)) select.value = state.role;
+      showLoginOverlay();
+    }
+
     function renderRoleSwitcher() {
       const group = document.getElementById('roleButtonGroup');
       const select = document.getElementById('mobileRoleSelect');
@@ -736,18 +836,6 @@
       }
     }
 
-    function renderRolePerspective() {
-      const bar = document.getElementById('rolePerspectiveBar');
-      if (!bar) return;
-      bar.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-morandi-sageSoft text-morandi-sage">${escapeHtml(state.role)}</span>
-          <span class="text-morandi-ink/85 truncate">${escapeHtml(ROLE_NOTES[state.role] || '')}</span>
-        </div>
-        <span class="shrink-0 text-[11px] text-morandi-muted hidden sm:inline">已連結 GAS 雲端同步</span>
-      `;
-    }
-
     function updateRoleNameSpans() {
       document.querySelectorAll('.current-role-name').forEach((el) => { el.textContent = state.role; });
     }
@@ -757,7 +845,6 @@
       state.role = newRole;
       localStorage.setItem(STORAGE_KEYS.ROLE, newRole);
       renderRoleSwitcher();
-      renderRolePerspective();
       updateRoleNameSpans();
       renderExpenses();
       renderShopping();
@@ -1581,12 +1668,26 @@
       showToast('已重置所有預設資料');
     }
 
-    function initApp() {
-      renderRoleSwitcher(); renderRolePerspective(); updateRoleNameSpans();
+    function bootApp() {
+      renderRoleSwitcher(); updateRoleNameSpans();
       renderDateFilterBar(); renderItinerary(); renderFood();
       renderSplitCheckboxes(); renderExpenses(); renderShoppingCategoryBar();
       renderShopping(); renderOthers(); switchTab(state.tab);
       syncFromCloud(false);
+    }
+
+    function initApp() {
+      if (isLoggedIn()) {
+        const authUser = localStorage.getItem(STORAGE_KEYS.AUTH);
+        if (MEMBERS.includes(authUser)) {
+          state.role = authUser;
+          localStorage.setItem(STORAGE_KEYS.ROLE, authUser);
+        }
+        showAppShell();
+        bootApp();
+      } else {
+        showLoginOverlay();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);

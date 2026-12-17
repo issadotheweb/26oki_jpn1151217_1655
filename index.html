@@ -339,25 +339,29 @@
               <h2 class="text-base sm:text-lg font-bold text-morandi-ink">🛍️ 沖繩購物清單</h2>
               <p id="shoppingProgressText" class="text-xs text-morandi-muted mt-0.5">已完成 0 / 0 項</p>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs text-morandi-muted cursor-pointer">
-                <input id="filterShoppingByRole" type="checkbox" onchange="renderShopping()" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
-                <span>只看 <strong class="current-role-name"></strong> 的項目</span>
-              </label>
-            </div>
           </div>
           <div class="w-full h-2.5 bg-morandi-bg rounded-full overflow-hidden">
             <div id="shoppingProgressBar" class="h-full bg-morandi-sage transition-all duration-300" style="width: 0%"></div>
           </div>
-          <div id="shoppingCategoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="shopCatFilterInput" class="sr-only">模糊搜尋分類或商品</label>
+              <input id="shopCatFilterInput" type="search" oninput="onShopFilterInput()" placeholder="🔍 輸入文字模糊篩選分類或商品..." class="w-full rounded-xl border border-morandi-border bg-morandi-bg/50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+            </div>
+            <div>
+              <label for="shopCategorySelect" class="sr-only">選擇分類篩選</label>
+              <select id="shopCategorySelect" onchange="setShopCategory(this.value)" class="w-full rounded-xl border border-morandi-border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"></select>
+            </div>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
           <h3 class="text-sm sm:text-base font-bold text-morandi-ink mb-3">➕ 新增購物清單項目</h3>
           <form id="shoppingForm" onsubmit="handleAddShoppingItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-4">
-              <label for="shopCategory" class="block text-xs font-medium text-morandi-muted mb-1">地點 / 分類</label>
+            <div class="sm:col-span-5">
+              <label for="shopCategory" class="block text-xs font-medium text-morandi-muted mb-1">地點 / 分類（選填）</label>
               <select id="shopCategory" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                <option value="" selected>請選擇</option>
                 <option value="PARCO CITY">PARCO CITY</option>
                 <option value="AEON">AEON</option>
                 <option value="iias沖繩豐崎">iias沖繩豐崎</option>
@@ -369,19 +373,9 @@
                 <option value="童裝/母嬰">童裝/母嬰</option>
               </select>
             </div>
-            <div class="sm:col-span-5">
+            <div class="sm:col-span-7">
               <label for="shopItemName" class="block text-xs font-medium text-morandi-muted mb-1">商品名稱</label>
               <input id="shopItemName" type="text" placeholder="例如：黑糖餅乾 / 柴犬扭蛋 / 感冒藥" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
-            </div>
-            <div class="sm:col-span-3">
-              <label for="shopOwner" class="block text-xs font-medium text-morandi-muted mb-1">負責/許願人</label>
-              <select id="shopOwner" class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sage">
-                <option value="ALL">大家一起買</option>
-                <option value="TOM">TOM</option>
-                <option value="PISSA">PISSA</option>
-                <option value="LUUU">LUUU</option>
-                <option value="DANNY">DANNY</option>
-              </select>
             </div>
             <div class="sm:col-span-12">
               <label for="shopNote" class="block text-xs font-medium text-morandi-muted mb-1">備註（選填）</label>
@@ -451,10 +445,25 @@
       </section>
     </main>
 
-    <!-- 右下角浮動上下跳轉快捷按鈕 -->
-    <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速上下跳轉">
+    <!-- 右下角浮動功能按鈕（全站搜尋 + 上下跳轉） -->
+    <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速操作按鈕">
+      <button type="button" onclick="openGlobalSearch()" aria-label="全站模糊搜尋" title="全站模糊搜尋" class="w-11 h-11 rounded-full bg-morandi-sage text-white shadow-md hover:opacity-95 active:scale-95 transition flex items-center justify-center text-base font-bold">🔍</button>
       <button type="button" onclick="scrollToTop()" aria-label="回到最上方" title="回到最上方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▲</button>
       <button type="button" onclick="scrollToBottom()" aria-label="跳到最下方" title="跳到最下方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▼</button>
+    </div>
+  </div>
+
+  <!-- 全站模糊搜尋彈窗 -->
+  <div id="globalSearchModal" onclick="closeGlobalSearch(event)" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-start justify-center p-4 pt-12 sm:pt-20" role="dialog" aria-modal="true" aria-label="全站模糊搜尋">
+    <div onclick="event.stopPropagation()" class="w-full max-w-xl bg-white rounded-3xl border border-morandi-border shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div class="p-4 border-b border-morandi-border flex items-center gap-2.5">
+        <span class="text-base">🔍</span>
+        <input id="globalSearchInput" type="search" oninput="runGlobalSearch()" placeholder="搜尋行程、餐飲、記帳、購物清單、其他資訊..." class="flex-1 text-sm text-morandi-ink focus:outline-none bg-transparent" autocomplete="off" />
+        <button type="button" onclick="closeGlobalSearch()" aria-label="關閉搜尋" class="shrink-0 w-8 h-8 rounded-full bg-morandi-bg text-morandi-muted hover:text-morandi-ink transition flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="globalSearchResults" class="p-3 overflow-y-auto space-y-2 flex-1">
+        <div class="text-center py-8 text-xs sm:text-sm text-morandi-muted">輸入關鍵字，即可模糊搜尋全網頁資料</div>
+      </div>
     </div>
   </div>
 
@@ -611,56 +620,71 @@
       {
         id: '12/20(日)',
         dateLabel: '12/20(日)',
-        title: '台中出發 → 桃園機場 → 飛往沖繩 → 琉球 Orion 那霸國際通酒店',
-        highlight: '13:01 統聯出發、虎航航班赴沖繩、入住國際通飯店與周邊晚餐',
+        title: '台中 ➜ 桃園 ➜ 沖繩 ➜ 琉球新麵通堂小祿本店',
+        highlight: '18:20 桃園起飛、20:40 抵達沖繩，晚餐享用琉球新麵通堂小祿本店',
         stops: [
-          { time: '13:01', place: '統聯客運（台中 → 桃園機場）', tag: '交通', mapQuery: '桃園國際機場', detail: '12/20 下午 13:01 準時發車前往桃園機場，預留充足報到與行李託運時間。', note: '確認護照效期、機票與網路 eSIM 設定' },
-          { time: '下午 / 傍晚', place: '台灣虎航 → 那霸機場（OKA）', tag: '航班', mapQuery: '那霸機場', detail: '搭乘虎航前往沖繩那霸機場，完成入境與交通接駁前往那霸市區。', note: '托運行李 15/30KG 分配留意' },
-          { time: '晚間', place: '琉球 Orion 那霸國際通酒店（Hotel Collective / Orion Naha）', tag: '住宿', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '辦理入住放行李，隨後可至國際通散步、覓食與熟悉周邊環境。', note: '連續入住 4 晚（12/20 – 12/24）' }
+          { time: '18:20', place: '桃園起飛', tag: '航班', mapQuery: '桃園國際機場', detail: '12/20(日) 桃園機場起飛前往沖繩那霸機場。', note: '' },
+          { time: '20:40', place: '抵達沖繩', tag: '航班', mapQuery: '那霸機場', detail: '抵達沖繩那霸機場，辦理入境手續。', note: '' },
+          { time: '晚餐', place: 'Ryukyu Ramen Tondou 琉球新麵通堂小祿本店', tag: '晚餐', mapQuery: '琉球新麵 通堂 小祿本店', detail: '抵達沖繩的第一頓晚餐。', note: '網路心得' }
         ]
       },
       {
         id: '12/21(一)',
         dateLabel: '12/21(一)',
-        title: '那霸市區與購物探索 → 國際通美食',
-        highlight: '走訪牧志市場/國際通周邊、採買零食藥妝與晚餐聚餐',
+        title: '租車 ➜ 瀨長島Umikaji Terrace ➜ 蝦蝦飯 ➜ 達摩寺 ➜ 國際通 ➜ 琉球の牛燒肉',
+        highlight: '取車自駕前往瀨長島與達摩寺，下午逛國際通、19:00 享用琉球の牛燒肉',
         stops: [
-          { time: '上午', place: '牧志公設市場 & 壺屋通', tag: '市區散策', mapQuery: '第一牧志公設市場', detail: '感受沖繩在地市場氛圍與傳統陶器街景，順路尋找早餐或豬肉蛋飯糰。', note: '注意各店家營業時間與公休日' },
-          { time: '下午', place: '國際通商店街', tag: '逛街/伴手禮', mapQuery: '沖繩國際通', detail: '挑選沖繩黑糖點心、鹽餅乾、伴手禮與扭蛋公仔，累了可回飯店休息。', note: '善用免稅與優惠券，先比價再入手' },
-          { time: '晚間', place: '國際通周邊居酒屋 / 沖繩料理', tag: '晚餐', mapQuery: '那霸 國際通 居酒屋', detail: '四人共享沖繩料理、海葡萄、苦瓜炒蛋與飲品，記錄當日分帳。', note: '先付人與分攤對象即時登錄至記帳頁籤' }
+          { time: '上午', place: '租車取車', tag: '自駕', mapQuery: '那霸 租車', detail: '辦理租車取車手續，檢查車況後出發。', note: '' },
+          { time: '', place: '瀨長島Umikaji Terrace', tag: '景點', mapQuery: '瀨長島 Umikaji Terrace', detail: '純白階梯式海景聚落，眺望無敵海景與飛機起降。', note: '' },
+          { time: '', place: 'by・The・Shrimp 蝦蝦飯', tag: '美食', mapQuery: 'by The Shrimp 瀨長島', detail: '瀨長島必吃蝦蝦飯。', note: '網路心得' },
+          { time: '', place: '達摩寺', tag: '景點', mapQuery: '達摩寺 沖繩', detail: '走訪沖繩特色達摩寺參拜。', note: '' },
+          { time: '', place: '國際通逛街', tag: '逛街', mapQuery: '沖繩國際通', detail: '國際通散策與採買伴手禮。', note: '吃飯糰' },
+          { time: '', place: "Snoopy's Surf Shop 史奴比商店", tag: '購物', mapQuery: "Snoopy's Surf Shop 國際通", detail: '沖繩限定史奴比衝浪主題周邊商店。', note: '' },
+          { time: '', place: 'カプセルジャングル 国際通り店 扭蛋店', tag: '購物', mapQuery: 'カプセルジャングル 国際通り店', detail: '國際通人氣大型扭蛋店。', note: '' },
+          { time: '19:00晚餐', place: '琉球の牛 國際通店', tag: '晚餐', mapQuery: '琉球の牛 國際通店', detail: '和牛燒肉晚餐。', note: '• 楊已預約\n• 和牛燒肉、入口即化的燒肉握壽司（網路心得）' }
         ]
       },
       {
         id: '12/22(二)',
         dateLabel: '12/22(二)',
-        title: '自駕北部 / 中部海岸路線 → PARCO CITY 購物',
-        highlight: '取車自駕出發、海景與購物中心行程、晚上返回那霸',
+        title: 'PARCO CITY ➜ Birthday 港川店 ➜ 港川外人住宅街 ➜ oHacorté甜點咖啡 ➜ Blue Seal冰淇淋 ➜ 漫畫倉庫',
+        highlight: '逛 PARCO CITY 海景商場與港川外人住宅街、甜點冰品與二手尋寶',
         stops: [
-          { time: '上午', place: '沖繩租車取車出發', tag: '自駕', mapQuery: '那霸市 租車', detail: '核對駕照譯本與護照正本，檢查車況外觀、油表與導航設定後出發。', note: '留意日本靠左行駛與速限標誌' },
-          { time: '下午', place: 'SAN-A 浦添西海岸 PARCO CITY', tag: '大型商場', mapQuery: 'SAN-A 浦添西海岸 PARCO CITY', detail: '無敵海景大型購物商場，集中採買服飾、彩妝、雜貨與伴手禮。', note: '停車位多，可先逛高樓層或海景側' },
-          { time: '晚間', place: 'AEON 永旺夢樂城 / 晚餐', tag: '購物/晚餐', mapQuery: 'AEON 沖繩 那霸', detail: '補充零食、飲料或日用品，返回琉球 Orion 那霸國際通酒店休息。', note: '確認隔日停車與出發時間' }
+          { time: '', place: 'PARCO CITY', tag: '購物', mapQuery: 'SAN-A 浦添西海岸 PARCO CITY', detail: '大型海景購物商場。', note: '• 阿卡將 買嬰兒推車\n• 吉伊卡哇獅薩、白熊店\n• One Love Urasoe寵物用品\n• UQ、無印良品、studio...' },
+          { time: '午餐', place: 'PARCO CITY美食街', tag: '午餐', mapQuery: 'PARCO CITY 美食街', detail: '享用午餐邊欣賞海景。', note: '' },
+          { time: '', place: 'Birthday 港川店', tag: '購物', mapQuery: 'Birthday 港川店', detail: '採買嬰幼兒與童裝用品。', note: '' },
+          { time: '', place: '港川外人住宅街', tag: '景點', mapQuery: '港川外人住宅街', detail: '特色文青小屋與甜點聚落散步。', note: '' },
+          { time: '', place: 'oHacorté 甜點／咖啡', tag: '甜點咖啡', mapQuery: 'oHacorté 港川本店', detail: '沖繩人氣水果塔與咖啡店。', note: '' },
+          { time: '', place: 'Blue Seal冰淇淋', tag: '甜點', mapQuery: 'Blue Seal 沖繩', detail: '沖繩經典冰淇淋品牌。', note: '★ 網友最推 Salt Chinsuko 香草海鹽餅乾\n• Sugar Cane 甘蔗天然清甜\n• Brown Sugar 黑糖甘甜濃郁（網路心得）' },
+          { time: '', place: 'Manga Souko Naha 漫畫倉庫(二手商店)', tag: '購物', mapQuery: 'Manga Souko Naha', detail: '大型二手商店尋寶（公仔、扭蛋、服飾、遊戲等）。', note: '網路心得' }
         ]
       },
       {
         id: '12/23(三)',
         dateLabel: '12/23(三)',
-        title: '南部豐崎 iias & Ashibinaa Outlet → 最後衝刺採買',
-        highlight: '前往豐崎購物、Outlet 尋寶、整理行李與分帳對帳',
+        title: 'AEON ➜ 美國村 ➜ グルメ迴轉壽司市場 ➜ 琉味阿古豬涮涮鍋吃到飽',
+        highlight: 'AEON 採買、美國村逛街與グルメ迴轉壽司，19:00 阿古豬涮涮鍋吃到飽',
         stops: [
-          { time: '上午', place: 'iias 沖繩豐崎', tag: '購物/景點', mapQuery: 'iias 沖繩豐崎', detail: '結合購物、水族館與海邊散步的複合式商場，適合白天悠閒逛街。', note: '核對購物清單已買進度' },
-          { time: '下午', place: '沖繩暢貨購物城 Ashibinaa Outlet', tag: 'Outlet', mapQuery: '沖繩 Ashibinaa Outlet', detail: '逛品牌折扣店與最後補齊伴手禮、藥妝或紀念品。', note: '注意行李重量與托運額度' },
-          { time: '晚間', place: '那霸市區晚餐 & 行李打包', tag: '晚餐/打包', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '享用最後一晚沖繩美食，整理託運與隨身行李並核對記帳明細。', note: '液體、行動電源與鋰電池需依規定隨身攜帶' }
+          { time: '', place: 'AEON', tag: '購物', mapQuery: 'AEON 永旺夢樂城 沖繩來客夢', detail: '大型購物中心採買。', note: '• 買伴手禮\n• Babies R Us幼童用品\n• Petemo超多寵物衣服...' },
+          { time: '', place: '美國村', tag: '景點', mapQuery: '沖繩 美國村', detail: '異國風情海濱商圈散策。', note: '網路心得' },
+          { time: '午餐', place: 'Gourmet Conveyor Belt Sushi Ichiba Mihama グルメ迴轉壽司市場', tag: '午餐', mapQuery: 'グルメ回転寿司市場 美浜店', detail: '美國村人氣迴轉壽司。', note: '插「おすすめ品」小旗子的，代表店家推薦（網路心得）' },
+          { time: '19:00晚餐', place: 'Ryuumi 琉味北谷店', tag: '晚餐', mapQuery: 'Ryuumi 琉味 北谷店', detail: '阿古豬涮涮鍋吃到飽晚餐。', note: '阿古豬涮涮鍋吃到飽 2,948 日圓（網路心得）' }
         ]
       },
       {
         id: '12/24(四)',
         dateLabel: '12/24(四)',
-        title: '退房還車 → 那霸機場 → 返回桃園機場 → 返抵台中',
-        highlight: '飯店退房、平安還車、搭機返台與統聯接駁回台中',
+        title: '玉泉洞 ➜ iias沖繩豐崎 ➜ Ashibinaa Outlet ➜ 回家',
+        highlight: '09:00 玉泉洞、南部兩大商場最後衝刺採買，21:05 沖繩起飛返抵台中',
         stops: [
-          { time: '上午', place: '琉球 Orion 那霸國際通酒店 退房 & 還車', tag: '退房/還車', mapQuery: '琉球 Orion 那霸國際通酒店', detail: '檢查房間物品是否遺漏，加滿油後前往租車公司辦理還車與機場接駁。', note: '保留加油收據與還車確認單' },
-          { time: '中午 / 下午', place: '那霸機場 → 台灣虎航返台', tag: '返程航班', mapQuery: '那霸機場', detail: '辦理登機與行李託運，通過安檢後候機返回桃園國際機場。', note: '留意登機門變更與起飛時間' },
-          { time: '晚間', place: '桃園機場 → 統聯客運返回台中', tag: '返家接駁', mapQuery: '台中市 統聯客運', detail: '入境提領行李後搭乘統聯客運返回台中，完成五天四夜沖繩之旅並結算分帳。', note: '到「記帳」頁籤確認最後誰欠誰轉帳金額' }
+          { time: '09:00', place: '玉泉洞', tag: '景點', mapQuery: '沖繩 玉泉洞', detail: '參觀壯觀的鐘乳石洞窟與沖繩世界。', note: '' },
+          { time: '', place: 'iias沖繩豐崎', tag: '購物', mapQuery: 'iias 沖繩豐崎', detail: '豐崎複合式海景商場最後採買。', note: '• 西松屋幼童用品\n• UQ、GU、LOFT、大創、AEON\n• 富邦J實體卡累積 ¥10,000 → 2樓服務中心兌換 imsalt 雪塩（網路心得）' },
+          { time: '', place: 'Ashibinaa Outlet', tag: '購物', mapQuery: '沖繩 Ashibinaa Outlet', detail: '沖繩暢貨購物城 Outlet 最後補貨。', note: 'MIKI HOUSE 幼童用品' },
+          { time: '', place: '加油、還車', tag: '自駕', mapQuery: '那霸機場 租車還車', detail: '加滿油後前往租車公司辦理還車。', note: '' },
+          { time: '', place: '搭接駁車→機場', tag: '交通', mapQuery: '那霸機場', detail: '搭乘租車公司接駁車前往那霸機場。', note: '' },
+          { time: '18:00', place: '退稅→通關', tag: '機場', mapQuery: '那霸機場 國際線', detail: '辦理退稅、托運與通關手續。', note: '吃 Potama 飯糰' },
+          { time: '21:05', place: '沖繩起飛', tag: '航班', mapQuery: '那霸機場', detail: '搭機返回台灣。', note: '' },
+          { time: '21:35', place: '抵達台中', tag: '航班', mapQuery: '臺中國際機場', detail: '平安返抵台中，結束 2026 沖繩五天四夜之旅！', note: '' }
         ]
       }
     ];
@@ -1176,19 +1200,15 @@
       const item = state.shopping.find((s) => s.id === id);
       if (!item) return;
       activeDetailModal = { type: 'shopping', id };
-      const ownerLabel = item.owner === 'ALL' ? '大家一起買' : item.owner;
       const photos = Array.isArray(item.photos) ? item.photos : [];
       const header = document.getElementById('detailModalHeader');
       const body = document.getElementById('detailModalBody');
       if (header) {
         header.innerHTML = `
           <div class="space-y-1">
-            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-morandi-bg text-morandi-muted border border-morandi-border">🏷️ ${escapeHtml(item.category || '其他')}</span>
+            ${item.category ? `<span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-morandi-bg text-morandi-muted border border-morandi-border">🏷️ ${escapeHtml(item.category)}</span>` : ''}
             <h3 class="text-lg font-bold break-words ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">${escapeHtml(item.name)}</h3>
-            <div class="flex items-center gap-2 flex-wrap text-xs text-morandi-muted">
-              <span>對象：${escapeHtml(ownerLabel)}</span>
-              ${(item.updatedBy || item.createdBy) ? `<span>✍️ 編輯/上傳：${escapeHtml(item.updatedBy || item.createdBy)}</span>` : ''}
-            </div>
+            ${(item.updatedBy || item.createdBy) ? `<div class="text-xs text-morandi-muted">✍️ 編輯/上傳：${escapeHtml(item.updatedBy || item.createdBy)}</div>` : ''}
           </div>
         `;
       }
@@ -1428,13 +1448,23 @@
     }
 
     function renderShoppingCategoryBar() {
-      const bar = document.getElementById('shoppingCategoryBar');
-      if (!bar) return;
-      const cats = getShoppingCategories();
-      if (state.shopCat !== 'ALL' && !cats.includes(state.shopCat)) state.shopCat = 'ALL';
-      const allBtn = `<button type="button" onclick="setShopCategory('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.shopCat === 'ALL' ? 'bg-morandi-ink text-white' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'}">全部分類</button>`;
-      const catBtns = cats.map((c) => `<button type="button" onclick="setShopCategory('${escapeHtml(c)}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.shopCat === c ? 'bg-morandi-terracotta text-white' : 'bg-morandi-bg text-morandi-muted hover:text-morandi-ink'}">${escapeHtml(c)}</button>`).join('');
-      bar.innerHTML = allBtn + catBtns;
+      const select = document.getElementById('shopCategorySelect');
+      if (!select) return;
+      const keyword = (document.getElementById('shopCatFilterInput')?.value || '').trim().toLowerCase();
+      const allCats = getShoppingCategories();
+      const filteredCats = keyword ? allCats.filter((c) => c.toLowerCase().includes(keyword)) : allCats;
+      if (state.shopCat !== 'ALL' && state.shopCat !== 'UNCAT' && !allCats.includes(state.shopCat)) state.shopCat = 'ALL';
+      const options = [
+        `<option value="ALL" ${state.shopCat === 'ALL' ? 'selected' : ''}>全部分類</option>`,
+        `<option value="UNCAT" ${state.shopCat === 'UNCAT' ? 'selected' : ''}>未分類</option>`,
+        ...filteredCats.map((c) => `<option value="${escapeHtml(c)}" ${state.shopCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+      ];
+      select.innerHTML = options.join('');
+    }
+
+    function onShopFilterInput() {
+      renderShoppingCategoryBar();
+      renderShopping();
     }
 
     function setShopCategory(cat) { state.shopCat = cat; renderShoppingCategoryBar(); renderShopping(); }
@@ -1501,16 +1531,16 @@
 
     function handleAddShoppingItem(event) {
       event.preventDefault();
-      const cat = document.getElementById('shopCategory').value;
+      const cat = document.getElementById('shopCategory').value.trim();
       const name = document.getElementById('shopItemName').value.trim();
-      const owner = document.getElementById('shopOwner').value;
       const note = document.getElementById('shopNote').value.trim();
       if (!name) { showToast('請輸入商品名稱'); return; }
-      const newShopItem = { id: 'shop-' + Date.now(), category: cat, name, owner, note, checked: false, photos: [...state.pendingNewPhotos], createdBy: state.role, updatedBy: state.role };
+      const newShopItem = { id: 'shop-' + Date.now(), category: cat, name, note, checked: false, photos: [...state.pendingNewPhotos], createdBy: state.role, updatedBy: state.role };
       state.shopping.unshift(newShopItem);
       state.pendingNewPhotos = [];
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
       gasUpsert('shopping', newShopItem);
+      document.getElementById('shopCategory').value = '';
       document.getElementById('shopItemName').value = '';
       document.getElementById('shopNote').value = '';
       renderPendingNewPhotos();
@@ -1541,8 +1571,13 @@
     }
 
     function renderShopping() {
-      const filterByRole = document.getElementById('filterShoppingByRole')?.checked || false;
-      const filtered = state.shopping.filter((item) => (state.shopCat === 'ALL' || item.category === state.shopCat) && (!filterByRole || item.owner === state.role || item.owner === 'ALL'));
+      const keyword = (document.getElementById('shopCatFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = state.shopping.filter((item) => {
+        const catVal = (item.category || '').trim();
+        const catMatch = state.shopCat === 'ALL' ? true : (state.shopCat === 'UNCAT' ? !catVal : catVal === state.shopCat);
+        const textMatch = !keyword || (catVal.toLowerCase().includes(keyword) || (item.name || '').toLowerCase().includes(keyword) || (item.note || '').toLowerCase().includes(keyword));
+        return catMatch && textMatch;
+      });
       const totalCount = filtered.length, doneCount = filtered.filter((i) => i.checked).length;
       const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
       const progressText = document.getElementById('shoppingProgressText');
@@ -1553,7 +1588,7 @@
       if (!container) return;
       if (filtered.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前沒有符合篩選條件的購物項目</div>`; return; }
       const grouped = {};
-      filtered.forEach((item) => { const key = item.category || '其他'; if (!grouped[key]) grouped[key] = []; grouped[key].push(item); });
+      filtered.forEach((item) => { const key = item.category || '未分類'; if (!grouped[key]) grouped[key] = []; grouped[key].push(item); });
       container.innerHTML = Object.entries(grouped).map(([category, items]) => `
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border space-y-3">
           <div class="flex items-center justify-between">
@@ -1788,6 +1823,127 @@
         bootApp();
       } else {
         showLoginOverlay();
+      }
+    }
+
+
+    /* ==================== 全站模糊搜尋 ==================== */
+    function openGlobalSearch() {
+      const modal = document.getElementById('globalSearchModal');
+      const input = document.getElementById('globalSearchInput');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+      runGlobalSearch();
+    }
+
+    function closeGlobalSearch(event) {
+      if (event && event.target && event.target.id !== 'globalSearchModal') return;
+      const modal = document.getElementById('globalSearchModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function fuzzyMatch(text, q) {
+      if (!q) return false;
+      const hay = String(text || '').toLowerCase();
+      const needle = q.toLowerCase();
+      return needle.split(/\s+/).every((part) => hay.includes(part));
+    }
+
+    function runGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      const container = document.getElementById('globalSearchResults');
+      if (!container) return;
+      const q = (input ? input.value : '').trim();
+      if (!q) {
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-morandi-muted">輸入關鍵字，即可模糊搜尋全網頁資料（行程、餐飲、記帳、購物、其他）</div>`;
+        return;
+      }
+
+      const results = [];
+
+      // 1. 行程表
+      ITINERARY_DAYS.forEach((day) => {
+        if (fuzzyMatch(`${day.dateLabel} ${day.title} ${day.highlight}`, q)) {
+          results.push({ type: 'itinerary', badge: '行程', title: `${day.dateLabel}｜${day.title}`, sub: day.highlight, dayId: day.id });
+        }
+        day.stops.forEach((stop) => {
+          if (fuzzyMatch(`${day.dateLabel} ${stop.time} ${stop.place} ${stop.tag} ${stop.detail} ${stop.note}`, q)) {
+            results.push({ type: 'itinerary', badge: '行程', title: `${day.dateLabel} ${stop.time ? stop.time + ' ' : ''}${stop.place}`, sub: stop.note || stop.detail || stop.tag, dayId: day.id });
+          }
+        });
+      });
+
+      // 2. 餐飲
+      state.food.forEach((item) => {
+        if (fuzzyMatch(`${item.title} ${item.note} ${item.url}`, q)) {
+          results.push({ type: 'food', badge: '餐飲', title: item.title, sub: item.note || '點擊查看詳細資料', id: item.id });
+        }
+      });
+
+      // 3. 記帳
+      state.expenses.forEach((exp) => {
+        if (fuzzyMatch(`${exp.date} ${exp.title} ${exp.payer} ${exp.note} ${(exp.splitWith || []).join(' ')} ${exp.amount}`, q)) {
+          results.push({ type: 'expenses', badge: '記帳', title: `${exp.date}｜${exp.title}（${formatMoney(exp.amount)}）`, sub: `先付：${exp.payer}${exp.note ? '｜' + exp.note : ''}` });
+        }
+      });
+
+      // 4. 購物清單
+      state.shopping.forEach((item) => {
+        if (fuzzyMatch(`${item.category} ${item.name} ${item.note}`, q)) {
+          results.push({ type: 'shopping', badge: '購物', title: item.name, sub: `${item.category || '未分類'}${item.note ? '｜' + item.note : ''}`, id: item.id });
+        }
+      });
+
+      // 5. 其他
+      state.others.forEach((item) => {
+        if (fuzzyMatch(`${item.title} ${item.note} ${item.url}`, q)) {
+          results.push({ type: 'others', badge: '其他', title: item.title, sub: item.note || item.url || '' });
+        }
+      });
+
+      if (results.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-morandi-muted">找不到包含「${escapeHtml(q)}」的資料</div>`;
+        return;
+      }
+
+      container.innerHTML = results.map((r, idx) => `
+        <button type="button" onclick="jumpToSearchResult('${r.type}', '${escapeHtml(r.id || '')}', '${escapeHtml(r.dayId || '')}')" class="w-full text-left p-3 rounded-2xl border border-morandi-border bg-morandi-bg/40 hover:bg-morandi-sageSoft/50 hover:border-morandi-sage transition flex items-start gap-2.5">
+          <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-morandi-border text-morandi-sage mt-0.5">${r.badge}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-morandi-ink truncate">${escapeHtml(r.title)}</div>
+            ${r.sub ? `<div class="text-xs text-morandi-muted line-clamp-2 mt-0.5">${escapeHtml(r.sub)}</div>` : ''}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function jumpToSearchResult(type, id, dayId) {
+      closeGlobalSearch();
+      if (type === 'itinerary') {
+        if (dayId) {
+          state.dateFilter = dayId;
+          state.collapsedDays = state.collapsedDays.filter((d) => d !== dayId);
+          saveJson(STORAGE_KEYS.COLLAPSED_DAYS, state.collapsedDays);
+          localStorage.setItem(STORAGE_KEYS.DATE_FILTER, dayId);
+          renderDateFilterBar();
+          renderItinerary();
+        }
+        switchTab('itinerary');
+        scrollToTop();
+      } else if (type === 'food') {
+        switchTab('food');
+        if (id) openFoodDetail(id);
+      } else if (type === 'expenses') {
+        switchTab('expenses');
+      } else if (type === 'shopping') {
+        switchTab('shopping');
+        if (id) openShoppingDetail(id);
+      } else if (type === 'others') {
+        switchTab('others');
       }
     }
 

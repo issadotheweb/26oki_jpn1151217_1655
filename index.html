@@ -147,18 +147,10 @@
               <span>🚪</span>
               <span>登出</span>
             </button>
-            <span class="text-xs font-medium text-morandi-muted hidden md:inline">檢視角色：</span>
-            <div id="roleButtonGroup" class="hidden sm:flex items-center bg-white p-1 rounded-xl border border-morandi-border shadow-2xs" role="group" aria-label="切換旅伴角色">
-              <!-- 由 JS 動態渲染 -->
-            </div>
-            <label for="mobileRoleSelect" class="sr-only">選擇旅伴角色</label>
-            <select
-              id="mobileRoleSelect"
-              onchange="selectRole(this.value)"
-              class="sm:hidden w-full bg-white border border-morandi-border rounded-xl px-3 py-2 text-sm font-semibold text-morandi-ink focus:outline-none focus:ring-2 focus:ring-morandi-sage"
-            >
-              <!-- 由 JS 動態渲染 -->
-            </select>
+            <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-morandi-sageSoft text-morandi-sage border border-morandi-sage/25 text-xs font-bold">
+              <span>👤</span>
+              <span class="current-role-name"></span>
+            </span>
           </div>
         </div>
 
@@ -168,7 +160,7 @@
             <span>🗓️</span><span class="truncate">行程表</span>
           </button>
           <button id="tab-food" type="button" onclick="switchTab('food')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
-            <span>🍱</span><span class="truncate">美食專區</span>
+            <span>🍱</span><span class="truncate">餐飲</span>
           </button>
           <button id="tab-expenses" type="button" onclick="switchTab('expenses')" class="py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1">
             <span>💰</span><span class="truncate">記帳</span>
@@ -204,7 +196,7 @@
       <section id="panel-food" class="hidden space-y-5">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 id="foodFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增美食項目</h2>
+            <h2 id="foodFormTitle" class="text-base sm:text-lg font-bold text-morandi-ink">➕ 新增餐飲項目</h2>
             <button id="cancelFoodEditBtn" type="button" onclick="cancelEditFoodItem()" class="hidden text-xs font-semibold px-3 py-1 rounded-xl border border-morandi-border text-morandi-muted hover:text-morandi-ink hover:bg-morandi-bg transition">取消編輯</button>
           </div>
           <form id="foodForm" onsubmit="handleSaveFoodItem(event)" class="space-y-3.5">
@@ -234,13 +226,13 @@
               <div id="foodPhotoPreview" class="flex flex-wrap gap-2"></div>
             </div>
             <div class="flex justify-end">
-              <button id="foodSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入美食清單</button>
+              <button id="foodSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi-terracotta text-white font-semibold text-sm hover:opacity-95 transition">加入餐飲清單</button>
             </div>
           </form>
         </div>
         <div class="space-y-3">
           <div class="flex items-center justify-between px-1">
-            <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🍱 沖繩美食口袋名單</h3>
+            <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🍱 沖繩餐飲口袋名單</h3>
             <span id="foodCountText" class="text-xs text-morandi-muted">共 0 筆</span>
           </div>
           <div id="foodListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
@@ -463,6 +455,17 @@
     <div class="fixed bottom-5 right-4 z-40 flex flex-col gap-2.5" aria-label="頁面快速上下跳轉">
       <button type="button" onclick="scrollToTop()" aria-label="回到最上方" title="回到最上方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▲</button>
       <button type="button" onclick="scrollToBottom()" aria-label="跳到最下方" title="跳到最下方" class="w-11 h-11 rounded-full bg-white/95 backdrop-blur border border-morandi-border shadow-md text-morandi-ink hover:bg-morandi-ink hover:text-white active:scale-95 transition flex items-center justify-center text-sm font-bold">▼</button>
+    </div>
+  </div>
+
+  <!-- 餐飲 / 購物 詳細資料彈窗 -->
+  <div id="detailModal" onclick="closeDetailModal(event)" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="項目詳細資料">
+    <div id="detailModalCard" onclick="event.stopPropagation()" class="relative w-full max-w-lg max-h-[88vh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 border border-morandi-border shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div id="detailModalHeader" class="min-w-0 flex-1"></div>
+        <button type="button" onclick="closeDetailModal()" aria-label="關閉詳細資料" class="shrink-0 w-8 h-8 rounded-full bg-morandi-bg text-morandi-muted hover:text-morandi-ink hover:bg-morandi-border/60 transition flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="detailModalBody" class="space-y-3.5"></div>
     </div>
   </div>
 
@@ -1022,12 +1025,12 @@
       if (editId) {
         state.food = state.food.map((item) => {
           if (item.id !== editId) return item;
-          savedFoodItem = { ...item, title, url, note, photos: [...state.pendingFoodPhotos] };
+          savedFoodItem = { ...item, title, url, note, photos: [...state.pendingFoodPhotos], updatedBy: state.role };
           return savedFoodItem;
         });
         showToast('已更新美食項目');
       } else {
-        savedFoodItem = { id: 'food-' + Date.now(), title, url, note, photos: [...state.pendingFoodPhotos] };
+        savedFoodItem = { id: 'food-' + Date.now(), title, url, note, photos: [...state.pendingFoodPhotos], createdBy: state.role, updatedBy: state.role };
         state.food.unshift(savedFoodItem);
         showToast('已新增美食項目');
       }
@@ -1046,7 +1049,7 @@
       document.getElementById('foodNote').value = target.note || '';
       state.pendingFoodPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
       renderPendingFoodPhotos();
-      document.getElementById('foodFormTitle').textContent = '✏️ 編輯美食項目';
+      document.getElementById('foodFormTitle').textContent = '✏️ 編輯餐飲項目';
       document.getElementById('foodSubmitBtn').textContent = '儲存修改';
       document.getElementById('cancelFoodEditBtn').classList.remove('hidden');
       scrollToTop();
@@ -1059,8 +1062,8 @@
       document.getElementById('foodNote').value = '';
       state.pendingFoodPhotos = [];
       renderPendingFoodPhotos();
-      document.getElementById('foodFormTitle').textContent = '➕ 新增美食項目';
-      document.getElementById('foodSubmitBtn').textContent = '加入美食清單';
+      document.getElementById('foodFormTitle').textContent = '➕ 新增餐飲項目';
+      document.getElementById('foodSubmitBtn').textContent = '加入餐飲清單';
       document.getElementById('cancelFoodEditBtn').classList.add('hidden');
     }
 
@@ -1083,7 +1086,7 @@
         state.food = state.food.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          updatedFood = { ...item, photos: [...existing, ...uploadedList] };
+          updatedFood = { ...item, photos: [...existing, ...uploadedList], updatedBy: state.role };
           return updatedFood;
         });
         saveJson(STORAGE_KEYS.FOOD, state.food);
@@ -1102,7 +1105,7 @@
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        updatedFood = { ...item, photos };
+        updatedFood = { ...item, photos, updatedBy: state.role };
         return updatedFood;
       });
       saveJson(STORAGE_KEYS.FOOD, state.food);
@@ -1111,49 +1114,152 @@
       showToast('已刪除該張相片');
     }
 
+    let activeDetailModal = null;
+
+    function closeDetailModal(event) {
+      if (event && event.target && event.target.id !== 'detailModal') return;
+      const modal = document.getElementById('detailModal');
+      if (modal) modal.classList.add('hidden');
+      activeDetailModal = null;
+    }
+
+    function openFoodDetail(id) {
+      const item = state.food.find((f) => f.id === id);
+      if (!item) return;
+      activeDetailModal = { type: 'food', id };
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const mapLink = item.url && item.url.trim() ? item.url.trim() : getGoogleMapsUrl(item.title + ' 沖繩');
+      const header = document.getElementById('detailModalHeader');
+      const body = document.getElementById('detailModalBody');
+      if (header) {
+        header.innerHTML = `
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h3>
+            ${(item.updatedBy || item.createdBy) ? `<p class="text-xs text-morandi-muted">✍️ 編輯/上傳：${escapeHtml(item.updatedBy || item.createdBy)}</p>` : ''}
+          </div>
+        `;
+      }
+      if (body) {
+        body.innerHTML = `
+          ${item.note ? `<p class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-morandi-muted">相片</div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${photos.map((src, pIdx) => `
+                <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
+                  <img src="${src}" alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+                  <button type="button" onclick="deletePhotoFromFoodItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
+                </div>
+              `).join('')}
+              <label class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-dashed border-morandi-border bg-morandi-bg/40 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
+                <span>＋ 上傳相片</span>
+                <input type="file" accept="image/*" multiple onchange="handleAddPhotosToFoodItem('${item.id}', event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-morandi-border/70 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition"><span>📍</span><span>${item.url && item.url.trim() ? '開啟連結 / 地圖' : 'Google 地圖'}</span></a>
+              ${item.url && item.url.trim() ? `<a href="${getGoogleMapsUrl(item.title + ' 沖繩')}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-morandi-muted hover:text-morandi-slateBlue transition">🗺️ 搜尋地圖</a>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="closeDetailModal(); startEditFoodItem('${item.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition">✏️ 編輯</button>
+              <button type="button" onclick="deleteFoodItem('${item.id}'); closeDetailModal();" class="text-xs font-semibold px-3 py-1.5 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除</button>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('detailModal')?.classList.remove('hidden');
+    }
+
+    function openShoppingDetail(id) {
+      const item = state.shopping.find((s) => s.id === id);
+      if (!item) return;
+      activeDetailModal = { type: 'shopping', id };
+      const ownerLabel = item.owner === 'ALL' ? '大家一起買' : item.owner;
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const header = document.getElementById('detailModalHeader');
+      const body = document.getElementById('detailModalBody');
+      if (header) {
+        header.innerHTML = `
+          <div class="space-y-1">
+            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-morandi-bg text-morandi-muted border border-morandi-border">🏷️ ${escapeHtml(item.category || '其他')}</span>
+            <h3 class="text-lg font-bold break-words ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">${escapeHtml(item.name)}</h3>
+            <div class="flex items-center gap-2 flex-wrap text-xs text-morandi-muted">
+              <span>對象：${escapeHtml(ownerLabel)}</span>
+              ${(item.updatedBy || item.createdBy) ? `<span>✍️ 編輯/上傳：${escapeHtml(item.updatedBy || item.createdBy)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+      if (body) {
+        body.innerHTML = `
+          <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border ${item.checked ? 'bg-morandi-sageSoft/60 border-morandi-sage/40 text-morandi-sage' : 'bg-morandi-bg/60 border-morandi-border text-morandi-ink'} text-sm font-semibold cursor-pointer">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
+            <span>${item.checked ? '已購買' : '標記為已購買'}</span>
+          </label>
+          ${item.note ? `<p class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">📝 ${escapeHtml(item.note)}</p>` : ''}
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-morandi-muted">參考相片</div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${photos.map((src, pIdx) => `
+                <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
+                  <img src="${src}" alt="${escapeHtml(item.name)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
+                  <button type="button" onclick="deletePhotoFromItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
+                </div>
+              `).join('')}
+              <label class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-dashed border-morandi-border bg-morandi-bg/40 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
+                <span>＋ 新增相片</span>
+                <input type="file" accept="image/*" multiple onchange="handleAddPhotosToExistingItem('${item.id}', event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-morandi-border/70 flex items-center justify-end gap-2">
+            <button type="button" onclick="deleteShoppingItem('${item.id}'); closeDetailModal();" class="text-xs font-semibold px-3 py-1.5 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除項目</button>
+          </div>
+        `;
+      }
+      document.getElementById('detailModal')?.classList.remove('hidden');
+    }
+
+    function refreshActiveDetailModal() {
+      if (!activeDetailModal) return;
+      if (activeDetailModal.type === 'food') openFoodDetail(activeDetailModal.id);
+      if (activeDetailModal.type === 'shopping') openShoppingDetail(activeDetailModal.id);
+    }
+
     function renderFood() {
       const container = document.getElementById('foodListContainer');
       const countEl = document.getElementById('foodCountText');
       if (countEl) countEl.textContent = `共 ${state.food.length} 筆`;
       if (!container) return;
       if (state.food.length === 0) {
-        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前尚未新增美食項目，可使用上方表單建立！</div>`;
+        container.className = 'grid grid-cols-1 gap-3.5';
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-morandi-border text-center text-sm text-morandi-muted">目前尚未新增餐飲項目，可使用上方表單建立！</div>`;
         return;
       }
+      container.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3';
       container.innerHTML = state.food.map((item) => {
         const photos = Array.isArray(item.photos) ? item.photos : [];
-        const mapLink = item.url && item.url.trim() ? item.url.trim() : getGoogleMapsUrl(item.title + ' 沖繩');
+        const hasPhoto = photos.length > 0;
+        if (hasPhoto) {
+          return `
+            <button type="button" onclick="openFoodDetail('${item.id}')" class="group relative aspect-square rounded-2xl overflow-hidden border border-morandi-border bg-white shadow-2xs hover:shadow-md transition text-left focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+              <img src="${photos[0]}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 pt-6">
+                <div class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug">${escapeHtml(item.title)}</div>
+              </div>
+              ${photos.length > 1 ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">📷 ${photos.length}</span>` : ''}
+            </button>
+          `;
+        }
         return `
-          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border shadow-2xs flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <h4 class="text-base font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h4>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="startEditFoodItem('${item.id}')" class="text-xs font-semibold px-2.5 py-1 rounded-xl border border-morandi-border text-morandi-ink hover:bg-morandi-bg transition">✏️ 編輯</button>
-                  <button type="button" onclick="deleteFoodItem('${item.id}')" class="text-xs font-semibold px-2.5 py-1 rounded-xl text-morandi-muted hover:text-morandi-terracotta hover:bg-morandi-terracottaSoft/60 transition">刪除</button>
-                </div>
-              </div>
-              ${item.note ? `<p class="text-xs sm:text-sm text-morandi-ink/85 bg-morandi-bg/70 border border-morandi-border/60 rounded-xl p-3 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                ${photos.map((src, pIdx) => `
-                  <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
-                    <img src="${src}" alt="${escapeHtml(item.title)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
-                    <button type="button" onclick="deletePhotoFromFoodItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
-                  </div>
-                `).join('')}
-                <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-dashed border-morandi-border bg-white/80 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
-                  <span>＋ 上傳相片</span>
-                  <input type="file" accept="image/*" multiple onchange="handleAddPhotosToFoodItem('${item.id}', event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-morandi-border/60 flex items-center justify-between gap-2 flex-wrap">
-              <a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition"><span>📍</span><span>${item.url && item.url.trim() ? '開啟連結 / 地圖' : 'Google 地圖'}</span></a>
-              ${item.url && item.url.trim() ? `<a href="${getGoogleMapsUrl(item.title + ' 沖繩')}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-morandi-muted hover:text-morandi-slateBlue transition">🗺️ 搜尋地圖</a>` : ''}
-            </div>
-          </article>
+          <button type="button" onclick="openFoodDetail('${item.id}')" class="group aspect-square rounded-2xl border border-morandi-border bg-white p-3.5 shadow-2xs hover:border-morandi-sage hover:bg-morandi-sageSoft/30 hover:shadow-md transition flex flex-col items-center justify-center text-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+            <span class="text-sm sm:text-base font-bold text-morandi-ink line-clamp-3 leading-snug">${escapeHtml(item.title)}</span>
+          </button>
         `;
       }).join('');
+      if (activeDetailModal && activeDetailModal.type === 'food') refreshActiveDetailModal();
     }
 
     function renderSplitCheckboxes() {
@@ -1180,7 +1286,7 @@
       const splitWith = Array.from(document.querySelectorAll('input[name="splitMember"]:checked')).map((cb) => cb.value);
       if (!titleVal || !Number.isFinite(amountVal) || amountVal <= 0) { showToast('請輸入有效的項目名稱與金額'); return; }
       if (splitWith.length === 0) { showToast('請至少勾選一位分攤對象'); return; }
-      const newExpenseItem = { id: 'exp-' + Date.now(), date: dateVal, title: titleVal, amount: Math.round(amountVal), payer: payerVal, splitWith, note: noteVal };
+      const newExpenseItem = { id: 'exp-' + Date.now(), date: dateVal, title: titleVal, amount: Math.round(amountVal), payer: payerVal, splitWith, note: noteVal, createdBy: state.role };
       state.expenses.unshift(newExpenseItem);
       saveJson(STORAGE_KEYS.EXPENSES, state.expenses);
       gasUpsert('expenses', newExpenseItem);
@@ -1303,6 +1409,7 @@
               <div class="text-xs text-morandi-muted flex flex-wrap gap-x-3 gap-y-1">
                 <span>先付：<strong class="text-morandi-ink">${escapeHtml(exp.payer)}</strong></span>
                 <span>分攤：${escapeHtml(splitters.join('、'))}（每人約 ${formatMoney(perHead)}）</span>
+                ${exp.createdBy ? `<span>✍️ 登錄：${escapeHtml(exp.createdBy)}</span>` : ''}
               </div>
               ${exp.note ? `<p class="text-xs text-morandi-ink/80">📝 ${escapeHtml(exp.note)}</p>` : ''}
             </div>
@@ -1367,7 +1474,7 @@
         state.shopping = state.shopping.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          updatedShop = { ...item, photos: [...existing, ...uploadedList] };
+          updatedShop = { ...item, photos: [...existing, ...uploadedList], updatedBy: state.role };
           return updatedShop;
         });
         saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
@@ -1383,7 +1490,7 @@
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        updatedShop = { ...item, photos };
+        updatedShop = { ...item, photos, updatedBy: state.role };
         return updatedShop;
       });
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
@@ -1399,7 +1506,7 @@
       const owner = document.getElementById('shopOwner').value;
       const note = document.getElementById('shopNote').value.trim();
       if (!name) { showToast('請輸入商品名稱'); return; }
-      const newShopItem = { id: 'shop-' + Date.now(), category: cat, name, owner, note, checked: false, photos: [...state.pendingNewPhotos] };
+      const newShopItem = { id: 'shop-' + Date.now(), category: cat, name, owner, note, checked: false, photos: [...state.pendingNewPhotos], createdBy: state.role, updatedBy: state.role };
       state.shopping.unshift(newShopItem);
       state.pendingNewPhotos = [];
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
@@ -1416,7 +1523,7 @@
       let updatedShop = null;
       state.shopping = state.shopping.map((item) => {
         if (item.id !== id) return item;
-        updatedShop = { ...item, checked: !item.checked };
+        updatedShop = { ...item, checked: !item.checked, updatedBy: state.role };
         return updatedShop;
       });
       saveJson(STORAGE_KEYS.SHOPPING, state.shopping);
@@ -1453,41 +1560,32 @@
             <h3 class="text-sm sm:text-base font-bold text-morandi-ink">🏷️ ${escapeHtml(category)}</h3>
             <span class="text-xs text-morandi-muted">${items.filter((i) => i.checked).length}/${items.length} 已買</span>
           </div>
-          <div class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             ${items.map((item) => {
-              const ownerLabel = item.owner === 'ALL' ? '大家一起買' : item.owner;
               const photos = Array.isArray(item.photos) ? item.photos : [];
+              const hasPhoto = photos.length > 0;
+              if (hasPhoto) {
+                return `
+                  <button type="button" onclick="openShoppingDetail('${item.id}')" class="group relative aspect-square rounded-2xl overflow-hidden border ${item.checked ? 'border-morandi-sage opacity-75' : 'border-morandi-border'} bg-white shadow-2xs hover:shadow-md transition text-left focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                    <img src="${photos[0]}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    ${item.checked ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-full bg-morandi-sage text-white text-[10px] font-bold">✓ 已買</span>` : ''}
+                    ${photos.length > 1 ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">📷 ${photos.length}</span>` : ''}
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 pt-6">
+                      <div class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug ${item.checked ? 'line-through' : ''}">${escapeHtml(item.name)}</div>
+                    </div>
+                  </button>
+                `;
+              }
               return `
-                <div class="p-3.5 rounded-xl border space-y-2.5 ${item.checked ? 'bg-morandi-sageSoft/40 border-morandi-sage/30' : 'bg-morandi-bg/50 border-morandi-border'}">
-                  <div class="flex items-start justify-between gap-3">
-                    <label class="flex items-start gap-3 cursor-pointer flex-1">
-                      <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="mt-1 rounded border-morandi-border text-morandi-sage focus:ring-morandi-sage" />
-                      <div>
-                        <div class="text-sm font-semibold ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">${escapeHtml(item.name)}</div>
-                        <div class="flex items-center gap-2 flex-wrap mt-1">
-                          <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-morandi-border text-morandi-muted">對象：${escapeHtml(ownerLabel)}</span>
-                          ${item.note ? `<span class="text-xs text-morandi-muted">${escapeHtml(item.note)}</span>` : ''}
-                        </div>
-                      </div>
-                    </label>
-                    <button type="button" onclick="deleteShoppingItem('${item.id}')" class="text-xs px-2 py-1 rounded-lg text-morandi-muted hover:text-morandi-terracotta transition shrink-0">刪除</button>
-                  </div>
-                  <div class="pl-7 flex flex-wrap items-center gap-2">
-                    ${photos.map((src, pIdx) => `
-                      <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-morandi-border bg-white shadow-2xs">
-                        <img src="${src}" alt="${escapeHtml(item.name)} 相片 ${pIdx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" />
-                        <button type="button" onclick="deletePhotoFromItem('${item.id}', ${pIdx})" aria-label="刪除此相片" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-morandi-terracotta transition">×</button>
-                      </div>
-                    `).join('')}
-                    <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-dashed border-morandi-border bg-white/80 text-xs font-medium text-morandi-muted hover:text-morandi-sage hover:border-morandi-sage cursor-pointer transition">
-                      <span>＋ 新增相片</span>
-                      <input type="file" accept="image/*" multiple onchange="handleAddPhotosToExistingItem('${item.id}', event)" class="hidden" />
-                    </label>
-                  </div>
-                </div>`;
+                <button type="button" onclick="openShoppingDetail('${item.id}')" class="group relative aspect-square rounded-2xl border ${item.checked ? 'bg-morandi-sageSoft/50 border-morandi-sage/40' : 'bg-morandi-bg/50 border-morandi-border'} p-3.5 shadow-2xs hover:border-morandi-sage hover:shadow-md transition flex flex-col items-center justify-center text-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-morandi-sage">
+                  ${item.checked ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-full bg-morandi-sage text-white text-[10px] font-bold">✓ 已買</span>` : ''}
+                  <span class="text-sm sm:text-base font-bold line-clamp-3 leading-snug ${item.checked ? 'line-through text-morandi-muted' : 'text-morandi-ink'}">${escapeHtml(item.name)}</span>
+                </button>
+              `;
             }).join('')}
           </div>
         </div>`).join('');
+      if (activeDetailModal && activeDetailModal.type === 'shopping') refreshActiveDetailModal();
     }
 
     async function handleOtherFormPhotos(event) {
@@ -1526,12 +1624,12 @@
       if (editId) {
         state.others = state.others.map((item) => {
           if (item.id !== editId) return item;
-          savedOtherItem = { ...item, title, url, note, photos: [...state.pendingOtherPhotos] };
+          savedOtherItem = { ...item, title, url, note, photos: [...state.pendingOtherPhotos], updatedBy: state.role };
           return savedOtherItem;
         });
         showToast('已更新其他項目');
       } else {
-        savedOtherItem = { id: 'other-' + Date.now(), title, url, note, photos: [...state.pendingOtherPhotos] };
+        savedOtherItem = { id: 'other-' + Date.now(), title, url, note, photos: [...state.pendingOtherPhotos], createdBy: state.role, updatedBy: state.role };
         state.others.unshift(savedOtherItem);
         showToast('已新增其他項目');
       }
@@ -1587,7 +1685,7 @@
         state.others = state.others.map((item) => {
           if (item.id !== itemId) return item;
           const existing = Array.isArray(item.photos) ? item.photos : [];
-          updatedOther = { ...item, photos: [...existing, ...uploadedList] };
+          updatedOther = { ...item, photos: [...existing, ...uploadedList], updatedBy: state.role };
           return updatedOther;
         });
         saveJson(STORAGE_KEYS.OTHERS, state.others);
@@ -1603,7 +1701,7 @@
         if (item.id !== itemId) return item;
         const photos = Array.isArray(item.photos) ? [...item.photos] : [];
         photos.splice(photoIndex, 1);
-        updatedOther = { ...item, photos };
+        updatedOther = { ...item, photos, updatedBy: state.role };
         return updatedOther;
       });
       saveJson(STORAGE_KEYS.OTHERS, state.others);
@@ -1624,7 +1722,10 @@
           <article class="bg-white rounded-2xl p-4 sm:p-5 border border-morandi-border shadow-2xs space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
               <div class="space-y-1.5 min-w-0 flex-1">
-                <h4 class="text-base font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h4>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-base font-bold text-morandi-ink break-words">${escapeHtml(item.title)}</h4>
+                  ${(item.updatedBy || item.createdBy) ? `<span class="text-[11px] text-morandi-muted">✍️ 編輯/上傳：${escapeHtml(item.updatedBy || item.createdBy)}</span>` : ''}
+                </div>
                 ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition break-all"><span>🔗</span><span>開啟連結</span></a>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">

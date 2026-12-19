@@ -168,8 +168,6 @@
 
     <!-- ==================== 頁籤 2：記帳 ==================== -->
     <section id="panel-expenses" class="hidden space-y-5">
-      
-
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-morandi-border">
           <div class="text-xs text-morandi-muted">目前登記總支出</div>
@@ -584,7 +582,7 @@
       OTHERS: 'okinawa2026_others_v1'
     };
 
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyuxOy97DjhnUM8xhmTx1GXlF7a7IUFxOk-VLYd09A7Cwtv7zqdKia7AcLUccT7l80/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxbZgkymCUw3m8QnDHby_KRa_3DWIcyEdnaHq6iVtrxJSrO4nxrJxYQ4Q2_yXkvkRG9/exec';
 
     let sessionAuthenticated = false;
 
@@ -1010,7 +1008,6 @@
       if (tabName === 'shopping') renderShopping();
       if (tabName === 'others') renderOthers();
     }
-
 
     function openExpenseModal() {
       const modal = document.getElementById('addExpenseModal');
@@ -1578,7 +1575,6 @@
       const tokens = tokenizeCalcExpr(cleaned);
       if (!tokens || tokens.length === 0) return null;
 
-      // 轉換 %：若前一個是數字，轉為 (num / 100)
       const expanded = [];
       for (let i = 0; i < tokens.length; i++) {
         if (tokens[i] === '%') {
@@ -1590,7 +1586,6 @@
         }
       }
 
-      // Shunting-yard (RPN)
       const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
       const output = [];
       const ops = [];

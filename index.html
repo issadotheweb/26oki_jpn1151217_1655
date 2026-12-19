@@ -443,8 +443,43 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="expAmount" class="block text-xs font-medium text-morandi-muted mb-1">金額（TWD / 折合台幣）</label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="expAmount" class="block text-xs font-medium text-morandi-muted">金額（TWD / 折合台幣）</label>
+                <button type="button" id="toggleCalcBtn" onclick="toggleExpenseCalc()" class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white transition">🧮 計算機</button>
+              </div>
               <input id="expAmount" type="number" min="1" step="1" placeholder="輸入金額，例如 2400" required class="w-full rounded-xl border border-morandi-border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-morandi-sage" />
+              <div id="expenseCalcPanel" class="hidden mt-2 p-3 rounded-2xl border border-morandi-border bg-morandi-bg/80 space-y-2">
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-white border border-morandi-border">
+                  <span id="calcExprDisplay" class="text-[11px] text-morandi-muted truncate"></span>
+                  <span id="calcPreviewDisplay" class="text-xs font-bold text-morandi-sage shrink-0"></span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+                  <button type="button" onclick="calcClear()" class="py-2 rounded-xl bg-morandi-terracottaSoft text-morandi-terracotta hover:opacity-90">C</button>
+                  <button type="button" onclick="calcBackspace()" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">⌫</button>
+                  <button type="button" onclick="calcInput('%')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">%</button>
+                  <button type="button" onclick="calcInput('/')" class="py-2 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white">÷</button>
+
+                  <button type="button" onclick="calcInput('7')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">7</button>
+                  <button type="button" onclick="calcInput('8')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">8</button>
+                  <button type="button" onclick="calcInput('9')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">9</button>
+                  <button type="button" onclick="calcInput('*')" class="py-2 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white">×</button>
+
+                  <button type="button" onclick="calcInput('4')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">4</button>
+                  <button type="button" onclick="calcInput('5')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">5</button>
+                  <button type="button" onclick="calcInput('6')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">6</button>
+                  <button type="button" onclick="calcInput('-')" class="py-2 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white">−</button>
+
+                  <button type="button" onclick="calcInput('1')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">1</button>
+                  <button type="button" onclick="calcInput('2')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">2</button>
+                  <button type="button" onclick="calcInput('3')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">3</button>
+                  <button type="button" onclick="calcInput('+')" class="py-2 rounded-xl bg-morandi-slateBlueSoft text-morandi-slateBlue hover:bg-morandi-slateBlue hover:text-white">+</button>
+
+                  <button type="button" onclick="calcInput('00')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">00</button>
+                  <button type="button" onclick="calcInput('0')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">0</button>
+                  <button type="button" onclick="calcInput('.')" class="py-2 rounded-xl bg-white border border-morandi-border text-morandi-ink hover:bg-morandi-bg">.</button>
+                  <button type="button" onclick="calcApplyResult()" class="py-2 rounded-xl bg-morandi-sage text-white hover:opacity-95">=</button>
+                </div>
+              </div>
             </div>
             <div>
               <label for="expPayer" class="block text-xs font-medium text-morandi-muted mb-1">先付款人</label>
@@ -977,6 +1012,8 @@
       if (!modal) return;
       if (event && event.target && event.target.id !== 'addExpenseModal') return;
       modal.classList.add('hidden');
+      const calcPanel = document.getElementById('expenseCalcPanel');
+      if (calcPanel) calcPanel.classList.add('hidden');
     }
 
     function openAddModalForCurrentTab() {
@@ -1470,6 +1507,177 @@
 
     function setAllSplitters(checked) { document.querySelectorAll('input[name="splitMember"]').forEach((cb) => { cb.checked = checked; }); }
     function setSplitToCurrentRole() { document.querySelectorAll('input[name="splitMember"]').forEach((cb) => { cb.checked = cb.value === state.role; }); }
+
+    // ==================== 記帳金額計算機 ====================
+    let calcExpr = '';
+
+    function toggleExpenseCalc() {
+      const panel = document.getElementById('expenseCalcPanel');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        const curVal = document.getElementById('expAmount')?.value || '';
+        calcExpr = curVal && !Number.isNaN(Number(curVal)) ? String(Number(curVal)) : '';
+        updateCalcDisplay();
+      }
+    }
+
+    function tokenizeCalcExpr(expr) {
+      const tokens = [];
+      let i = 0;
+      const len = expr.length;
+      while (i < len) {
+        const ch = expr[i];
+        if (ch === ' ') { i++; continue; }
+        if ('+-*/%()'.includes(ch)) {
+          if (ch === '-' && (tokens.length === 0 || ['+', '-', '*', '/', '%', '('].includes(tokens[tokens.length - 1]))) {
+            let numStr = '-';
+            i++;
+            while (i < len && (/[0-9.]/.test(expr[i]))) { numStr += expr[i++]; }
+            if (numStr === '-') return null;
+            tokens.push(Number(numStr));
+          } else {
+            tokens.push(ch);
+            i++;
+          }
+        } else if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          let dotCount = 0;
+          while (i < len && /[0-9.]/.test(expr[i])) {
+            if (expr[i] === '.') dotCount++;
+            if (dotCount > 1) return null;
+            numStr += expr[i++];
+          }
+          const n = Number(numStr);
+          if (!Number.isFinite(n)) return null;
+          tokens.push(n);
+        } else {
+          return null;
+        }
+      }
+      return tokens;
+    }
+
+    function evalCalcExpr(expr) {
+      const cleaned = String(expr || '').replace(/[×]/g, '*').replace(/[÷]/g, '/').replace(/[−]/g, '-').trim();
+      if (!cleaned) return null;
+      const tokens = tokenizeCalcExpr(cleaned);
+      if (!tokens || tokens.length === 0) return null;
+
+      // 轉換 %：若前一個是數字，轉為 (num / 100)
+      const expanded = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (tokens[i] === '%') {
+          const prev = expanded.pop();
+          if (typeof prev !== 'number') return null;
+          expanded.push(prev / 100);
+        } else {
+          expanded.push(tokens[i]);
+        }
+      }
+
+      // Shunting-yard (RPN)
+      const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+      const output = [];
+      const ops = [];
+      for (const tok of expanded) {
+        if (typeof tok === 'number') {
+          output.push(tok);
+        } else if (tok === '(') {
+          ops.push(tok);
+        } else if (tok === ')') {
+          while (ops.length && ops[ops.length - 1] !== '(') output.push(ops.pop());
+          if (!ops.length) return null;
+          ops.pop();
+        } else if (prec[tok]) {
+          while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[tok]) {
+            output.push(ops.pop());
+          }
+          ops.push(tok);
+        } else {
+          return null;
+        }
+      }
+      while (ops.length) {
+        const op = ops.pop();
+        if (op === '(') return null;
+        output.push(op);
+      }
+
+      const stack = [];
+      for (const tok of output) {
+        if (typeof tok === 'number') {
+          stack.push(tok);
+        } else {
+          const b = stack.pop();
+          const a = stack.pop();
+          if (a === undefined || b === undefined) return null;
+          if (tok === '+') stack.push(a + b);
+          else if (tok === '-') stack.push(a - b);
+          else if (tok === '*') stack.push(a * b);
+          else if (tok === '/') {
+            if (b === 0) return null;
+            stack.push(a / b);
+          }
+        }
+      }
+      if (stack.length !== 1 || !Number.isFinite(stack[0])) return null;
+      return Math.round(stack[0] * 100) / 100;
+    }
+
+    function updateCalcDisplay() {
+      const exprEl = document.getElementById('calcExprDisplay');
+      const prevEl = document.getElementById('calcPreviewDisplay');
+      const shownExpr = calcExpr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+      if (exprEl) exprEl.textContent = shownExpr || '0';
+      const val = evalCalcExpr(calcExpr);
+      if (prevEl) prevEl.textContent = val !== null ? `= ${val.toLocaleString('zh-Hant-TW')}` : '';
+    }
+
+    function calcInput(ch) {
+      const ops = ['+', '-', '*', '/', '%'];
+      if (ops.includes(ch)) {
+        if (!calcExpr && ch !== '-') return;
+        const last = calcExpr.slice(-1);
+        if (['+', '-', '*', '/'].includes(last) && ch !== '%') {
+          calcExpr = calcExpr.slice(0, -1) + ch;
+        } else {
+          calcExpr += ch;
+        }
+      } else {
+        calcExpr += ch;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcClear() {
+      calcExpr = '';
+      const amtInput = document.getElementById('expAmount');
+      if (amtInput) amtInput.value = '';
+      updateCalcDisplay();
+    }
+
+    function calcBackspace() {
+      calcExpr = calcExpr.slice(0, -1);
+      updateCalcDisplay();
+    }
+
+    function calcApplyResult() {
+      const val = evalCalcExpr(calcExpr);
+      if (val === null || val <= 0) {
+        showToast('請輸入有效的算式或大於 0 的金額');
+        return;
+      }
+      const rounded = Math.round(val);
+      calcExpr = String(rounded);
+      const amtInput = document.getElementById('expAmount');
+      if (amtInput) amtInput.value = String(rounded);
+      updateCalcDisplay();
+      const panel = document.getElementById('expenseCalcPanel');
+      if (panel) panel.classList.add('hidden');
+      showToast(`已套用金額 ${formatMoney(rounded)}`);
+    }
 
     function handleAddExpense(event) {
       event.preventDefault();

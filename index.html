@@ -671,6 +671,8 @@
       });
     }
 
+    let lastSyncSignature = '';
+
     async function syncFromCloud(isManual = false) {
       if (!isGasConfigured()) {
         if (isManual) showToast('尚未設定 GAS_WEB_APP_URL，目前使用本機資料');
@@ -679,20 +681,33 @@
       setSyncButtonLoading(true);
       try {
         const separator = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${GAS_WEB_APP_URL}${separator}action=all`, { method: 'GET' });
+        const res = await fetch(`${GAS_WEB_APP_URL}${separator}action=all&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (data && data.status === 'error') {
+          throw new Error(data.message || 'GAS 回傳錯誤');
+        }
         if (data && typeof data === 'object') {
+          const sig = JSON.stringify({
+            e: data.expenses || [],
+            s: data.shopping || [],
+            f: data.food || [],
+            o: data.others || []
+          });
+          const changed = sig !== lastSyncSignature;
           if (Array.isArray(data.expenses)) { state.expenses = data.expenses; saveJson(STORAGE_KEYS.EXPENSES, state.expenses); }
           if (Array.isArray(data.shopping)) { state.shopping = data.shopping; saveJson(STORAGE_KEYS.SHOPPING, state.shopping); }
           if (Array.isArray(data.food)) { state.food = data.food; saveJson(STORAGE_KEYS.FOOD, state.food); }
           if (Array.isArray(data.others)) { state.others = data.others; saveJson(STORAGE_KEYS.OTHERS, state.others); }
-          renderFood();
-          renderExpenses();
-          renderShoppingCategoryBar();
-          renderShopping();
-          renderOthers();
-          showToast('已同步雲端最新資料');
+          if (changed || isManual) {
+            lastSyncSignature = sig;
+            renderFood();
+            renderExpenses();
+            renderShoppingCategoryBar();
+            renderShopping();
+            renderOthers();
+          }
+          if (isManual) showToast('已同步雲端最新資料');
         }
       } catch (err) {
         console.error('同步雲端資料失敗:', err);
@@ -708,14 +723,12 @@
       const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
       const origName = (rawFile && rawFile.name) ? rawFile.name.replace(/\.[^.]+$/, '') : 'photo';
       const fileName = `${origName}_${Date.now()}.jpg`;
-      try {
-        const result = await gasPost({ action: 'uploadPhoto', base64, mimeType: 'image/jpeg', fileName });
-        const uploadedUrl = result && (result.url || result.imageUrl || result.driveUrl || (result.data && result.data.url));
-        if (uploadedUrl) return uploadedUrl;
-      } catch (err) {
-        console.warn('上傳照片至雲端硬碟失敗，改存本機預覽圖:', err);
+      const result = await gasPost({ action: 'uploadPhoto', base64, mimeType: 'image/jpeg', fileName });
+      const uploadedUrl = result && (result.url || result.thumbnailUrl || result.imageUrl || result.driveUrl || (result.data && result.data.url));
+      if (!uploadedUrl) {
+        throw new Error((result && result.message) || '雲端未回傳圖片網址');
       }
-      return dataUrl;
+      return uploadedUrl;
     }
 
     async function processAndUploadImages(files) {
@@ -1893,7 +1906,6 @@
       closeAddModal();
       renderShoppingCategoryBar();
       renderShopping();
-      showToast('已加入購物清單');
     }
 
     function toggleShoppingItem(id) {
@@ -2272,6 +2284,11 @@
       switchTab(state.tab);
       updateStickyOffsets();
       syncFromCloud(false);
+      setInterval(() => {
+        if (!document.hidden && sessionAuthenticated) {
+          syncFromCloud(false);
+        }
+      }, 20000);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
